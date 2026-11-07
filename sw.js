@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nyansatek-school-v1';
+const CACHE_NAME = 'nyansatek-school-v2';
 const APP_SHELL = [
   './',              // the actual page (index.html), whatever it's served as
   './manifest.json',
@@ -47,7 +47,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
 
-  if (req.method !== 'GET' || url.origin !== self.location.origin) {
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('.mp4')) {
     return; // let the browser handle it normally
   }
 
