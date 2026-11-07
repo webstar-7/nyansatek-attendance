@@ -393,6 +393,103 @@ details.gd>summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px;
 .tsms-today .row b{white-space:nowrap}
 .tsms-muted{color:var(--g)}
 @media (max-width:640px){.tsms-today .row{flex-direction:column;gap:4px}}
+/* TEACHER REGISTER + REPORT CARDS */
+.reg-tools .btn{min-height:36px;}
+.reg-scan{border:1px dashed var(--in-b);background:#f7f9fd;border-radius:12px;padding:10px;margin-bottom:12px;}
+.reg-scan-bar{display:flex;gap:8px;flex-wrap:wrap;}
+.reg-scan-bar input{flex:1 1 220px;min-height:40px;padding:8px 10px;border:1px solid var(--in-b);border-radius:8px;font-size:.85rem;background:#fff;}
+.reg-scan-bar select{min-height:40px;padding:6px 8px;border:1px solid var(--in-b);border-radius:8px;background:#fff;font-size:.8rem;}
+.reg-scan-bar .btn{min-height:40px;}
+#reg-cam-wrap{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;max-width:420px;}
+#reg-video{width:100%;display:block;}
+.reg-cam-frame{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25);}
+.reg-flash{font-size:.82rem;border-radius:8px;transition:all .2s;}
+.reg-flash.ok,.reg-flash.bad{margin-top:8px;padding:9px 11px;}
+.reg-flash.ok{background:#e2f5ec;color:#0f6b43;} .reg-flash.bad{background:#fbe5e5;color:#a82c2c;}
+.ca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+.ca-card{text-align:left;background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:7px;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s;}
+.ca-card:hover{border-color:var(--a);box-shadow:0 6px 18px rgba(23,38,74,.08);transform:translateY(-1px);}
+.ca-card.none{background:#fafbfc;}
+.ca-top{display:flex;flex-direction:column;} .ca-top b{font-size:.9rem;color:var(--p);} .ca-top span,.ca-meta{font-size:.72rem;color:var(--g);}
+.ca-rate{height:7px;border-radius:99px;background:#fbe5e5;overflow:hidden;} .ca-rate i{display:block;height:100%;background:var(--s);border-radius:99px;}
+.ca-nums{display:flex;gap:8px;flex-wrap:wrap;font-size:.74rem;font-weight:600;} .ca-nums .ok{color:var(--s);} .ca-nums .lt{color:#8a5700;} .ca-nums .no{color:var(--d);}
+
+.tc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;}
+.tc-bar .fg{margin:0;flex:1 1 160px;}
+.reg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px;}
+.reg-stats>div{border:1px solid var(--b);border-radius:10px;padding:9px 10px;background:#fafbfc;}
+.reg-stats b{display:block;font-size:1.25rem;line-height:1.1;color:var(--p);}
+.reg-stats span{font-size:.7rem;color:var(--g);}
+.reg-stats .ok b{color:var(--s);} .reg-stats .no b{color:var(--d);} .reg-stats .un b{color:#8a5700;}
+.reg-list,.trc-list{display:flex;flex-direction:column;border:1px solid var(--b);border-radius:10px;overflow:hidden;}
+.reg-row,.trc-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #edf0f4;background:#fff;flex-wrap:wrap;}
+.reg-row:last-child,.trc-row:last-child{border-bottom:0;}
+.reg-row{border-left:4px solid transparent;}
+.reg-row.st-present{border-left-color:var(--s);} .reg-row.st-late{border-left-color:#d4a017;} .reg-row.st-absent{border-left-color:var(--d);background:#fffafa;}
+.reg-who{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;}
+.reg-who strong{font-size:.84rem;} .reg-who span{font-size:.7rem;color:var(--g);}
+.reg-who .reg-gate{margin-top:2px;}
+.reg-seg{display:inline-flex;border:1px solid var(--b);border-radius:999px;overflow:hidden;flex-shrink:0;}
+.reg-seg button{border:0;background:#fff;padding:8px 12px;min-height:38px;font-size:.76rem;font-weight:600;color:var(--g);cursor:pointer;}
+.reg-seg button+button{border-left:1px solid var(--b);}
+.reg-seg button.on:nth-child(1){background:var(--s);color:#fff;} .reg-seg button.on:nth-child(2){background:#d4a017;color:#fff;} .reg-seg button.on:nth-child(3){background:var(--d);color:#fff;}
+.reg-seg button:focus-visible{outline:2px solid var(--a);outline-offset:-2px;}
+.trc-act{display:flex;gap:6px;}
+.trc-act .btn{min-height:34px;}
+#rcm{position:fixed;inset:0;z-index:280;background:rgba(14,22,38,.55);display:none;align-items:stretch;justify-content:center;padding:16px;}
+.rcm-panel{background:var(--bg,#f4f6f9);border-radius:14px;width:100%;max-width:1180px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.rcm-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--b);}
+.rcm-top h3{flex:1;font-size:.95rem;color:var(--p);margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rcm-x{border:1px solid var(--b);background:#fff;border-radius:8px;width:38px;height:38px;font-size:1.2rem;cursor:pointer;flex-shrink:0;}
+.rcm-body{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr;overflow:hidden;}
+#rcm-form{background:#fff;border-right:1px solid var(--b);padding:14px 16px;overflow-y:auto;}
+#rcm-preview{overflow:auto;padding:16px;}
+.rcm-status{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;align-items:flex-start;}
+.rcf-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rcm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.rcm-btns .btn{flex:1 1 auto;min-height:40px;}
+.rc-ready{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #cfe9dc;background:#effaf4;border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.rc-ready .ic{font-size:1.6rem;} .rc-ready>div{flex:1 1 160px;display:flex;flex-direction:column;} .rc-ready span{font-size:.72rem;color:var(--g);}
+/* the report card itself (screen preview; the PDF mirrors it) */
+.rcp{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12px;max-width:794px;margin:0 auto;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px;}
+.rcp-head{display:flex;align-items:center;gap:14px;}
+.rcp-crest{width:74px;height:74px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.rcp-crest img{max-width:100%;max-height:100%;object-fit:contain;}
+.rcp-crest span{width:64px;height:64px;border-radius:50%;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.rcp-school{flex:1;text-align:center;font-size:11px;line-height:1.45;}
+.rcp-name{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.rcp-photo{width:74px;height:88px;border:1px solid #888;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#999;overflow:hidden;}
+.rcp-photo img{width:100%;height:100%;object-fit:cover;}
+.rcp-banner{background:#111827;color:#fff;text-align:center;font-weight:800;letter-spacing:3px;padding:6px;margin:12px 0 10px;font-size:13px;}
+.rcp-t{width:100%;border-collapse:collapse;margin-bottom:9px;font-size:11.5px;}
+.rcp-t th,.rcp-t td{border:1px solid #999;padding:5px 6px;text-align:center;color:#111;}
+.rcp-t th{background:#f3f4f6;font-weight:700;font-size:10.5px;}
+.rcp-det th{text-align:left;width:13%;} .rcp-det td{text-align:left;}
+.rcp-sub thead th{background:#111827;color:#fff;font-size:10px;}
+.rcp-rm{font-size:9.5px;}
+.rcp-box{border:1px solid #999;padding:8px 10px;margin-bottom:9px;min-height:62px;position:relative;}
+.rcp-lbl{font-weight:700;font-size:10.5px;text-transform:uppercase;margin-bottom:4px;}
+.rcp-txt{white-space:pre-wrap;line-height:1.45;}
+.rcp-sig{text-align:right;font-size:10px;color:#555;margin-top:6px;}
+.rcp-key{font-size:9.5px;color:#555;margin-top:4px;}
+.rcp-foot{text-align:center;font-size:9px;color:#888;border-top:1px solid #e5e7eb;margin-top:8px;padding-top:5px;}
+@media (max-width:860px){
+  #rcm{padding:0;}
+  .rcm-panel{border-radius:0;}
+  .rcm-body{display:block;overflow-y:auto;}
+  #rcm-form{border-right:0;border-bottom:1px solid var(--b);overflow:visible;}
+  #rcm-preview{overflow:visible;padding:10px;}
+}
+@media (max-width:560px){
+  .reg-seg{width:100%;} .reg-seg button{flex:1;}
+  .trc-act{width:100%;} .trc-act .btn{flex:1;}
+  .rcp{padding:12px;font-size:11px;}
+  .rcp-head{gap:8px;} .rcp-crest{width:48px;height:48px;} .rcp-crest span{width:44px;height:44px;font-size:.8rem;} .rcp-photo{width:50px;height:60px;}
+  .rcp-name{font-size:14px;}
+  .rcp-sub{display:block;overflow-x:auto;}
+  .rcp-det th,.rcp-det td{font-size:10px;padding:4px;}
+}
+
 </style>
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -599,6 +696,7 @@ details.gd>summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px;
           <button class="tb" onclick="swTab('ft')">&#128197; Fee Terms</button>
           <button class="tb" onclick="swTab('fp')">&#128176; Fee Payments</button>
           <button class="tb" onclick="swTab('ar')">&#128202; Attendance Report</button>
+          <button class="tb" onclick="swTab('ca')">&#9989; Class Attendance</button>
           <button class="tb" onclick="swTab('nl')">&#128241; Notifications</button>
           <button class="tb" onclick="swTab('at')">&#128197; Acad. Terms</button>
           <button class="tb" onclick="swTab('cl')">&#127979; Classes</button>
@@ -938,6 +1036,18 @@ details.gd>summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px;
           <div id="gb-content"><div class="es">Select term, class and subject above.</div></div>
         </div>
 
+        <!-- CLASS ATTENDANCE (registers taken by teachers) -->
+        <div class="tp" id="tp-ca">
+          <p class="hint">Each class teacher marks their own register (by scanning ID cards or by hand). The gate shows who entered the school; this shows who was in each class.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
+            <div class="fg" style="margin:0;flex:1 1 140px;"><label>From</label><input type="date" id="ca-from"></div>
+            <div class="fg" style="margin:0;flex:1 1 140px;"><label>To</label><input type="date" id="ca-to"></div>
+            <button class="btn" onclick="loadClassAttendance()">Show</button>
+            <button class="btn ghost" onclick="document.getElementById('ca-from').value=document.getElementById('ca-to').value=td();loadClassAttendance()">Today</button>
+          </div>
+          <div id="ca-content"><div class="es">Choose dates, then tap Show.</div></div>
+        </div>
+
         <!-- REPORT CARDS -->
         <div class="tp" id="tp-rc">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
@@ -1147,7 +1257,7 @@ details.gd>summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px;
     <!-- TEACHER SCORES VIEW -->
     <div id="sv" class="view">
       <div class="card">
-        <h2>My Scores</h2>
+        <h2>Scores</h2>
         <p class="hint">Only your assigned classes and subjects are shown below.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
           <div class="fg" style="margin:0;flex:1;"><label>Term</label>
@@ -1162,6 +1272,44 @@ details.gd>summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px;
         <input type="text" id="tc-search" placeholder="Search student by name or code..." oninput="filterGbRows('tc-content',this.value)"
           style="width:100%;max-width:320px;padding:7px 9px;border:1px solid var(--b);border-radius:4px;font-size:.81rem;margin-bottom:10px;display:none;">
         <div id="tc-content"><div class="es">Select your term, class and subject above.</div></div>
+      </div>
+    </div>
+
+    <!-- TEACHER REGISTER VIEW -->
+    <div id="regv" class="view">
+      <div class="card">
+        <h2>Class Register</h2>
+        <p class="hint">Take your class register by scanning each student's ID card or by marking them below. Only students in the chosen class can be marked; the gate is for the whole school.</p>
+        <div class="tc-bar">
+          <div class="fg"><label>Your Class</label><select id="reg-class" onchange="loadRegister()"><option value="">-- Select Class --</option></select></div>
+          <div class="fg" style="flex:0 1 170px;"><label>Date</label><input type="date" id="reg-date" onchange="loadRegister()"></div>
+          <button class="btn" onclick="loadRegister()">Load</button>
+        </div>
+        <div class="reg-scan">
+          <div class="reg-scan-bar">
+            <input type="text" id="reg-scan-input" autocomplete="off" enterkeyhint="done" aria-label="Scan or type a student ID" placeholder="Scan or type a student ID, then Enter"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();regScanCode(this.value);this.value='';}">
+            <select id="reg-scan-as" aria-label="Mark scanned students as"><option value="present">Mark as present</option><option value="late">Mark as late</option></select>
+            <button class="btn ba" id="reg-cam-btn" type="button" onclick="toggleRegCamera()">&#128247; Scan with camera</button>
+          </div>
+          <div id="reg-cam-wrap" style="display:none;"><video id="reg-video" playsinline muted></video><canvas id="reg-canvas" hidden></canvas><div class="reg-cam-frame" aria-hidden="true"></div></div>
+          <div id="reg-scan-msg" class="reg-flash" role="status" aria-live="polite"></div>
+        </div>
+        <div id="reg-content"><div class="es">Choose your class to see the register.</div></div>
+      </div>
+    </div>
+
+    <!-- TEACHER REPORT CARDS VIEW -->
+    <div id="rcv" class="view">
+      <div class="card">
+        <h2>Report Cards</h2>
+        <p class="hint">Fill a report card for each student. Scores come from <b>Scores</b>. When you publish a card, the parent can download it as a PDF and the school admin sees it too.</p>
+        <div class="tc-bar">
+          <div class="fg"><label>Term</label><select id="trc-term" onchange="loadTeacherReportCards()"><option value="">-- Select Term --</option></select></div>
+          <div class="fg"><label>Your Class</label><select id="trc-class" onchange="loadTeacherReportCards()"><option value="">-- Select Class --</option></select></div>
+          <button class="btn" onclick="loadTeacherReportCards()">Load</button>
+        </div>
+        <div id="trc-content"><div class="es">Choose a term and your class.</div></div>
       </div>
     </div>
 
@@ -2059,6 +2207,7 @@ async function susRenew(){
 
 // ── NAV ───────────────────────────────────────────────────────
 function swV(v){
+  if(v!=='regv'&&typeof stopRegCamera==='function'&&regCamStream)stopRegCamera();
   document.querySelectorAll('.view').forEach(el=>{el.style.display='none';el.classList.remove('on');});
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
   const el=document.getElementById(v);
@@ -2068,6 +2217,7 @@ function swV(v){
   if(v==='bv')loadBillingInfo();
   if(v==='ov')loadOverview();
   if(v==='hv')renderGuide();
+  if(v==='rcv'&&document.getElementById('trc-class')?.value&&document.getElementById('trc-term')?.value&&!document.querySelector('#trc-content .trc-list'))loadTeacherReportCards();
   if(v==='msmsv'&&window.tsmsLoad)tsmsLoad();
   if(v==='stv')loadSettingsView();
   if(v==='busv')initBusView();else stopBusCamera();
@@ -2081,7 +2231,7 @@ function buildNav(role){
     :role==='admin'
     ?[['ov','Overview'],['gv','Gate'],['busv','Bus'],['av','Admin'],['bv','Billing'],['stv','Settings'],['hv','How to use']]
     :role==='teacher'
-    ?[['sv','My Scores'],['gv','Gate'],['hv','How to use']]
+    ?[['regv','Register'],['sv','Scores'],['rcv','Report Cards'],['hv','How to use']]
     :role==='parent'
     ?[['pv','My Children'],['hv','How to use']]
     :[['gv','Gate'],['busv','Bus'],['hv','How to use']];
@@ -2112,9 +2262,10 @@ async function initInstitution(){
   // Each role lands in its own home view instead of always opening the
   // gate scanner: admin -> Admin panel, teacher -> My Scores, and the
   // dedicated gate-keeper role (no elevated role) -> the Gate itself.
-  const landingView=prof.role==='admin'?'ov':prof.role==='teacher'?'sv':'gv';
+  const landingView=prof.role==='admin'?'ov':prof.role==='teacher'?'regv':'gv';
   swV(landingView);startClock();
   await loadMembers();await loadFeeTerms();await loadAcademicTerms();await loadClasses();await loadBuses();await loadGradingConfig();await loadFeePolicy();await loadSmsBilling();await loadSmsSettings();await loadBranding();
+  if(prof.role==='teacher'){await initTeacherScores();await loadTeacherClassList();if(document.getElementById('reg-class').value)loadRegister();}
   await cacheOfflineEssentials();
   setDef('ar-s','ar-e','ft-start','ft-end','at-start','at-end');
   document.getElementById('scan-input').focus();
@@ -3812,11 +3963,25 @@ function renderGuide(){
       'Choose <b>Boarding</b> when students get on and <b>Drop-off</b> when they get off.',
       'Point the camera at each student’s ID card QR code. Parents get a text if SMS alerts are on for that student.'
     ])}<p class="hint">Buses are added by the school admin under Admin → Buses. Any staff member can scan on any bus.</p>`);
-  const teacher=sec('teacher','Entering scores (teachers)',`
+  const teacher=sec('teacher','Register, scores and report cards (teachers)',`
     ${ol([
       'Open <b>My Scores</b>. You only see the classes and subjects the admin assigned to you.',
       'Pick the term, your class and the subject, then tap <b>Load</b>.',
-      'Enter each student’s continuous assessment and exam scores and save. The admin turns these into report cards.'
+      'Enter each student’s continuous assessment and exam scores and save.'
+    ])}
+    <p style="margin:10px 0 4px;font-weight:600;">Marking the register</p>
+    ${ol([
+      'Open <b>Register</b> and choose your class. Today’s date is filled in.',
+      'Students who scanned in at the gate are already marked <b>Present</b>, with the time they arrived.',
+      'Scan each student’s ID card (with a scanner or <b>Scan with camera</b>): they are marked and saved straight away. Cards from other classes are refused.',
+      'Mark the rest Present, Late or Absent by hand (or use the quick buttons), then tap <b>Save register</b>.'
+    ])}
+    <p style="margin:10px 0 4px;font-weight:600;">Report cards</p>
+    ${ol([
+      'Open <b>Report Cards</b>, choose the term and your class, then tap <b>Fill report</b> next to a student.',
+      'Attendance is worked out from the gate and your register; check it, add the vacation and re-opening dates and your comment.',
+      'Choose <b>Letter grade + GPA</b> or <b>WAEC</b>. The preview updates as you type.',
+      'Tap <b>Publish to parents</b>. The parent can then download the report as a PDF, and the admin can see it.'
     ])}<p class="hint">Missing a class or subject? Ask the school admin to assign it under Admin → Teachers.</p>`, role==='teacher');
   const parent=sec('parent','Using the parent portal',`
     ${ol([
@@ -3826,7 +3991,7 @@ function renderGuide(){
     ])}<p class="hint">Don’t see your child? Contact the school office so they can link your account.</p>`, role==='parent');
   if(role!=='admin'){
     el.innerHTML=`<div class="card gd-intro"><h2>How to use</h2><p class="hint">Short guides for the screens you have access to. Tap a heading to open it.</p></div>
-      ${role==='parent'?parent:role==='teacher'?teacher+gate:gate+bus}`;
+      ${role==='parent'?parent:role==='teacher'?teacher:gate+bus}`;
     return;
   }
   const tabs=[
@@ -3972,7 +4137,7 @@ function renderGuide(){
 
 // ── ADMIN TABS ────────────────────────────────────────────────
 function swTab(tab){
-  const order=['mb','sp','ft','fp','ar','nl','at','cl','bus','staff','grading','gb','rc','rp','bs','pu','ts'];
+  const order=['mb','sp','ft','fp','ar','ca','nl','at','cl','bus','staff','grading','gb','rc','rp','bs','pu','ts'];
   order.forEach(t=>{
     const p=document.getElementById('tp-'+t);if(p)p.classList.toggle('on',t===tab);
   });
@@ -3980,6 +4145,7 @@ function swTab(tab){
     .forEach((b,i)=>b.classList.toggle('on',order[i]===tab));
   if(tab==='ft'){loadFeeTerms();loadFeePolicySetup();}
   if(tab==='fp')loadPaymentHistory();
+  if(tab==='ca'){const f=document.getElementById('ca-from'),t=document.getElementById('ca-to');if(!f.value)f.value=td();if(!t.value)t.value=td();loadClassAttendance();}
   if(tab==='nl')loadNotifHistory();
   if(tab==='at'){loadAcademicTerms();}
   if(tab==='cl'){loadTeacherList().then(loadClasses);}
@@ -4086,12 +4252,17 @@ async function loadParentResultsForTerm(){
   const termId=document.getElementById('pres-term').value;
   const content=document.getElementById('pres-content');
   if(!termId){content.innerHTML='<div class="es">Select a term.</div>';return;}
-  const{data:sc}=await sb.from('scores').select('*,subjects(subject_name)')
-    .eq('term_id',termId).eq('member_id',parentSelectedChildId);
-  if(!sc||!sc.length){content.innerHTML='<div class="es">No scores recorded for this term yet.</div>';return;}
+  const[{data:sc},{data:rcp}]=await Promise.all([
+    sb.from('scores').select('*,subjects(subject_name)').eq('term_id',termId).eq('member_id',parentSelectedChildId),
+    sb.from('report_cards').select('id,published_at').eq('term_id',termId).eq('member_id',parentSelectedChildId).eq('status','published').maybeSingle()
+  ]);
+  const rcBlock=rcp?`<div class="rc-ready"><span class="ic" aria-hidden="true">&#128196;</span><div><b>Report card is ready</b><span>Published by the class teacher${rcp.published_at?' on '+new Date(rcp.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}</span></div>
+    <button class="btn ghost" onclick="rcParentView('${parentSelectedChildId}','${termId}')">View</button>
+    <button class="btn ba" onclick="rcDownload('${parentSelectedChildId}','${termId}','')">Download PDF</button></div>`:'';
+  if(!sc||!sc.length){content.innerHTML=rcBlock+'<div class="es">No scores recorded for this term yet.</div>';return;}
   const total=sc.reduce((s,x)=>s+(x.final_score||0),0);
   const avg=total/sc.length;
-  content.innerHTML=`<table><thead><tr><th>Subject</th><th style="text-align:center;">Class Score</th>
+  content.innerHTML=rcBlock+`<table><thead><tr><th>Subject</th><th style="text-align:center;">Class Score</th>
     <th style="text-align:center;">Exam Score</th><th style="text-align:center;">Final</th><th style="text-align:center;">Grade</th></tr></thead>
     <tbody>${sc.sort((a,b)=>(a.subjects?.subject_name||'').localeCompare(b.subjects?.subject_name||'')).map(s=>{
       const gi=gradeInfo(s.final_score||0);
@@ -4898,15 +5069,17 @@ async function loadReportSummary(){
   if(!rcTermId||!rcClassId){alert('Select a term and class.');return;}
   L(true);
   const term=academicTerms.find(t=>t.id===rcTermId);
-  const[{data:enr},{data:sc},{data:attData}]=await Promise.all([
+  const[{data:enr},{data:sc},{data:attData},{data:tcards}]=await Promise.all([
     sb.from('class_enrollments').select('*,members(id,full_name,member_code)').eq('class_id',rcClassId),
     sb.from('scores').select('*,subjects(subject_name)').eq('term_id',rcTermId).eq('class_id',rcClassId),
     sb.from('attendance_logs').select('member_id,scanned_at').eq('institution_id',prof.institution_id)
       .eq('event_type','entry').eq('status','allowed')
       .gte('scanned_at',(term?.start_date||'2000-01-01')+'T00:00:00')
-      .lte('scanned_at',(term?.end_date||'2099-12-31')+'T23:59:59')
+      .lte('scanned_at',(term?.end_date||'2099-12-31')+'T23:59:59'),
+    sb.from('report_cards').select('member_id,status,prepared_by_name,updated_at').eq('term_id',rcTermId).eq('class_id',rcClassId)
   ]);
   L(false);
+  const tcMap={};(tcards||[]).forEach(r=>tcMap[r.member_id]=r);
   // Build attendance map: member_id -> Set of unique dates present
   const attMap={};
   (attData||[]).forEach(r=>{
@@ -4927,17 +5100,21 @@ async function loadReportSummary(){
   const cls=classes.find(c=>c.id===rcClassId);
   const n=studentData.length;
   document.getElementById('rc-content').innerHTML=`
-  <p class="hint">Ranked by total marks across all subjects. ${n} students — ${cls?.class_name||''} — ${term?.term_name||''}</p>
-  <table><thead><tr><th style="text-align:center;">Pos.</th><th>Student</th><th style="text-align:center;">Subjects</th>
-    <th style="text-align:right;">Total</th><th style="text-align:right;">Average</th><th></th></tr></thead>
+  <p class="hint">Ranked by total marks across all subjects. ${n} students — ${E(cls?.class_name||'')} — ${E(term?.term_name||'')}</p>
+  <p class="hint"><b>Teacher's reports:</b> ${studentData.filter(s=>tcMap[s.id]?.status==='published').length} published to parents, ${studentData.filter(s=>tcMap[s.id]?.status==='draft').length} draft, ${studentData.filter(s=>!tcMap[s.id]).length} not started. Open one to read it, add the head teacher's comment or download the PDF.</p>
+  <div style="overflow-x:auto;"><table><thead><tr><th style="text-align:center;">Pos.</th><th>Student</th><th style="text-align:center;">Subjects</th>
+    <th style="text-align:right;">Total</th><th style="text-align:right;">Average</th><th>Teacher's report</th><th></th></tr></thead>
   <tbody>${studentData.map(s=>`<tr>
     <td style="font-weight:700;text-align:center;font-size:1rem;">${ordinal(s.position)}</td>
     <td><strong>${E(s.full_name)}</strong><br><span style="font-size:.7rem;color:var(--g);">${E(s.member_code)}</span></td>
     <td style="text-align:center;">${s.subjectCount}</td>
     <td style="text-align:right;font-weight:600;">${s.total.toFixed(1)}</td>
     <td style="text-align:right;">${s.avg.toFixed(1)}%</td>
-    <td><button class="btn bsm ba" onclick='printOneRC(${JSON.stringify({id:s.id,full_name:s.full_name,member_code:s.member_code,position:s.position,total:s.total,avg:s.avg})},${JSON.stringify(s.scores)},${n})'>Print</button></td>
-  </tr>`).join('')}</tbody></table>
+    <td>${tcMap[s.id]?`<span class="badge ${tcMap[s.id].status==='published'?'bg':'by'}">${tcMap[s.id].status==='published'?'Published':'Draft'}</span><br><span style="font-size:.68rem;color:var(--g);">${E(tcMap[s.id].prepared_by_name||'')}</span>`:'<span class="badge br">Not started</span>'}</td>
+    <td style="white-space:nowrap;"><button class="btn bsm" onclick="openReportCard('${s.id}','${rcTermId}','${rcClassId}')">${tcMap[s.id]?'Open':'Fill'}</button>
+      ${tcMap[s.id]?`<button class="btn bsm ghost" onclick="rcDownload('${s.id}','${rcTermId}','${rcClassId}')">PDF</button>`:''}
+      <button class="btn bsm ba" onclick='printOneRC(${JSON.stringify({id:s.id,full_name:s.full_name,member_code:s.member_code,position:s.position,total:s.total,avg:s.avg})},${JSON.stringify(s.scores)},${n})'>Print</button></td>
+  </tr>`).join('')}</tbody></table></div>
   <button class="btn bf" style="margin-top:10px;" onclick='printAllRC(${JSON.stringify(studentData)},${n})'>Print All Report Cards</button>`;
 }
 function printOneRC(student,scores,n){
@@ -6476,6 +6653,547 @@ async function loadTeacherGradebook(){
   renderGradebook(students,scoreMap,'tc-content');
 }
 
+// ── TEACHER: CLASS REGISTER + REPORT CARDS ─────────────────────
+// Register: the teacher sees every student in the class, who has come
+// through the gate today, and marks Present / Late / Absent (saved in
+// class_register). Report cards: the teacher fills one per student
+// (attendance, dates, comments, GPA or WAEC grading); scores come from
+// the gradebook. Published cards appear in the parent portal as a PDF,
+// and admins see every teacher's cards under Admin > Report Cards.
+let tchClassList=[];          // [{id,class_name,isClassTeacher}]
+let regState={classId:null,date:null,rows:[]};
+let rcState=null;             // the card open in the editor
+
+async function loadTeacherClassList(){
+  const map=new Map();
+  (teacherAssignments||[]).forEach(a=>{if(a.class_id&&!map.has(a.class_id))map.set(a.class_id,{id:a.class_id,class_name:a.school_classes?.class_name||'Class',isClassTeacher:false});});
+  try{
+    const{data}=await sb.from('school_classes').select('id,class_name').eq('class_teacher_id',prof.id);
+    (data||[]).forEach(c=>map.set(c.id,{id:c.id,class_name:c.class_name,isClassTeacher:true}));
+  }catch(e){console.warn('class teacher lookup failed',e);}
+  tchClassList=[...map.values()].sort((a,b)=>(b.isClassTeacher-a.isClassTeacher)||a.class_name.localeCompare(b.class_name));
+  const opts='<option value="">-- Select Class --</option>'+tchClassList.map(c=>`<option value="${c.id}">${E(c.class_name)}${c.isClassTeacher?' (class teacher)':''}</option>`).join('');
+  ['reg-class','trc-class'].forEach(id=>{const s=document.getElementById(id);if(s){s.innerHTML=opts;if(tchClassList.length===1)s.value=tchClassList[0].id;}});
+  const tsel=document.getElementById('trc-term');
+  if(tsel){
+    tsel.innerHTML='<option value="">-- Select Term --</option>'+academicTerms.map(t=>`<option value="${t.id}">${E(t.term_name)} (${E(t.academic_year)})</option>`).join('');
+    const act=academicTerms.find(t=>t.is_active);if(act)tsel.value=act.id;
+  }
+  const d=document.getElementById('reg-date');if(d&&!d.value)d.value=td();
+  const none=!tchClassList.length;
+  ['reg-content','trc-content'].forEach(id=>{const el=document.getElementById(id);if(el&&none)el.innerHTML='<div class="es">No class has been assigned to you yet. Ask the school admin to make you a class teacher or assign you a subject.</div>';});
+}
+
+// ── REGISTER ──────────────────────────────────────────────────
+async function loadRegister(){
+  const classId=document.getElementById('reg-class').value;
+  const date=document.getElementById('reg-date').value||td();
+  const c=document.getElementById('reg-content');
+  if(!classId){c.innerHTML='<div class="es">Choose your class.</div>';return;}
+  c.innerHTML='<div class="es">Loading...</div>';
+  const{data:enr,error}=await sb.from('class_enrollments').select('member_id,members(id,full_name,member_code,is_active)').eq('class_id',classId);
+  if(error){c.innerHTML=`<div class="es">Couldn't load the class: ${E(error.message)}</div>`;return;}
+  const seen=new Set();
+  const students=(enr||[]).map(e=>e.members).filter(m=>m&&m.is_active!==false&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>a.full_name.localeCompare(b.full_name));
+  if(!students.length){c.innerHTML='<div class="es">No students are enrolled in this class yet.</div>';return;}
+  const ids=students.map(s=>s.id);
+  const[{data:logs},{data:reg}]=await Promise.all([
+    sb.from('attendance_logs').select('member_id,event_type,status,scanned_at').in('member_id',ids)
+      .gte('scanned_at',date+'T00:00:00').lte('scanned_at',date+'T23:59:59').order('scanned_at',{ascending:true}),
+    sb.from('class_register').select('member_id,status,marked_by_name,updated_at').eq('class_id',classId).eq('reg_date',date)
+  ]);
+  const gate={};
+  (logs||[]).forEach(l=>{
+    if(l.status!=='allowed')return;
+    const g=gate[l.member_id]||(gate[l.member_id]={});
+    if(l.event_type==='entry'&&!g.in)g.in=l.scanned_at;
+    if(l.event_type==='exit')g.out=l.scanned_at;
+  });
+  const regMap={};(reg||[]).forEach(r=>regMap[r.member_id]=r);
+  regState={classId,date,rows:students.map(s=>({
+    ...s,gateIn:gate[s.id]?.in||null,gateOut:gate[s.id]?.out||null,
+    saved:regMap[s.id]?.status||null,
+    status:regMap[s.id]?.status||(gate[s.id]?.in?'present':null)
+  })),savedBy:(reg||[])[0]?.marked_by_name||null};
+  renderRegister();
+}
+function regTime(ts){try{return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function renderRegister(){
+  const c=document.getElementById('reg-content');const R=regState.rows;
+  const n=R.length,g=R.filter(r=>r.gateIn).length;
+  const p=R.filter(r=>r.status==='present').length,l=R.filter(r=>r.status==='late').length,a=R.filter(r=>r.status==='absent').length,u=n-p-l-a;
+  const dirty=R.some(r=>r.status!==r.saved);
+  const dLabel=new Date(regState.date+'T12:00:00').toLocaleDateString([],{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  c.innerHTML=`
+  <div class="reg-stats">
+    <div><b>${n}</b><span>On roll</span></div>
+    <div><b>${g}</b><span>Came through gate</span></div>
+    <div class="ok"><b>${p+l}</b><span>Present${l?` (${l} late)`:''}</span></div>
+    <div class="no"><b>${a}</b><span>Absent</span></div>
+    ${u?`<div class="un"><b>${u}</b><span>Not marked</span></div>`:''}
+  </div>
+  <p class="hint">${E(dLabel)}. Students scanned in at the gate are marked present for you. ${regState.savedBy?'Last saved by '+E(regState.savedBy)+'.':'Not saved yet for this day.'}</p>
+  <div class="reg-tools" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+    <button class="btn bsm ghost" onclick="regSetAll('present',true)">Mark unmarked present</button>
+    <button class="btn bsm ghost" onclick="regSetAll('absent',true)">Mark unmarked absent</button>
+    <button class="btn bsm ghost" onclick="loadRegister()">&#8635; Refresh gate scans</button>
+  </div>
+  <div class="reg-list">${R.map((r,i)=>`
+    <div class="reg-row${r.status?' st-'+r.status:''}">
+      <div class="reg-who"><strong>${E(r.full_name)}</strong><span>${E(r.member_code||'')}</span>
+        <span class="reg-gate">${r.gateIn?`&#9989; Gate in ${regTime(r.gateIn)}${r.gateOut?' · out '+regTime(r.gateOut):''}`:'&#9711; Not scanned at gate'}</span></div>
+      <div class="reg-seg" role="group" aria-label="Attendance for ${E(r.full_name)}">
+        ${['present','late','absent'].map(s=>`<button type="button" class="${r.status===s?'on':''}" aria-pressed="${r.status===s}" onclick="regSet(${i},'${s}')">${s==='present'?'Present':s==='late'?'Late':'Absent'}</button>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>
+  <button class="btn bf" style="margin-top:12px;" onclick="saveRegister()" ${dirty?'':'disabled'}>${dirty?'Save register':'Register saved'}</button>`;
+}
+function regSet(i,s){const r=regState.rows[i];r.status=r.status===s?null:s;renderRegister();}
+function regSetAll(s,onlyUnmarked){regState.rows.forEach(r=>{if(!onlyUnmarked||!r.status)r.status=s;});renderRegister();}
+async function saveRegister(){
+  const changed=regState.rows.filter(r=>r.status!==r.saved);
+  if(!changed.length)return;
+  const up=changed.filter(r=>r.status).map(r=>({institution_id:prof.institution_id,class_id:regState.classId,member_id:r.id,reg_date:regState.date,
+    status:r.status,marked_by:prof.id,marked_by_name:prof.display_name||null,updated_at:new Date().toISOString()}));
+  const del=changed.filter(r=>!r.status).map(r=>r.id);
+  L(true);
+  try{
+    if(up.length){const{error}=await sb.from('class_register').upsert(up,{onConflict:'class_id,member_id,reg_date'});if(error)throw error;}
+    if(del.length){const{error}=await sb.from('class_register').delete().eq('class_id',regState.classId).eq('reg_date',regState.date).in('member_id',del);if(error)throw error;}
+    regState.rows.forEach(r=>r.saved=r.status);regState.savedBy=prof.display_name||'you';
+    renderRegister();
+  }catch(e){alert("Couldn't save the register: "+(e.message||e));}
+  finally{L(false);}
+}
+
+// ── REPORT CARDS: shared data + layout ────────────────────────
+const RC_STD=g=>g>=3.5?'ADVANCED':g>=3?'PROFICIENT':g>=2?'APPROACHING PROFICIENCY':g>=1?'DEVELOPING':'BEGINNING';
+function rcFmtDate(d){if(!d)return '—';try{return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
+function rcSubjectRows(scores,grading){
+  return (scores||[]).slice().sort((a,b)=>(a.subjects?.subject_name||'').localeCompare(b.subjects?.subject_name||'')).map(s=>{
+    const fin=Number(s.final_score||0);
+    if(grading==='waec'){const w=waecGradeInfo(fin);return{name:s.subjects?.subject_name||'—',cls:Number(s.class_score||0),exam:Number(s.exam_score||0),fin,grade:w.g,gpa:null,remark:String(w.r||'').toUpperCase(),color:w.c};}
+    const g=gpaGradeInfo(fin);return{name:s.subjects?.subject_name||'—',cls:Number(s.class_score||0),exam:Number(s.exam_score||0),fin,grade:g.g,gpa:Number(g.gpa),remark:RC_STD(Number(g.gpa)),color:g.c};
+  });
+}
+// Everything a card needs, for one student and term.
+async function rcGather(memberId,termId,classId){
+  const term=academicTerms.find(t=>t.id===termId)||(await sb.from('academic_terms').select('*').eq('id',termId).maybeSingle()).data;
+  const[{data:stu},{data:sc},{data:rc},{data:enr}]=await Promise.all([
+    sb.from('members').select('id,full_name,member_code,photo_url').eq('id',memberId).maybeSingle(),
+    sb.from('scores').select('*,subjects(subject_name)').eq('term_id',termId).eq('member_id',memberId),
+    sb.from('report_cards').select('*').eq('term_id',termId).eq('member_id',memberId).maybeSingle(),
+    classId?sb.from('class_enrollments').select('member_id').eq('class_id',classId):Promise.resolve({data:null})
+  ]);
+  classId=classId||rc?.class_id||(sc||[])[0]?.class_id||null;
+  let cls=(typeof classes!=='undefined'&&classes.find?.(c=>c.id===classId))||tchClassList.find(c=>c.id===classId)||null;
+  if(!cls&&classId){const{data}=await sb.from('school_classes').select('id,class_name,class_teacher').eq('id',classId).maybeSingle();cls=data;}
+  // attendance worked out from gate scans and the class register (the card can override it)
+  let att={present:null,total:null};
+  if(term&&(rc?.attendance_present==null||rc?.attendance_total==null)){
+    const from=term.start_date||'2000-01-01',to=(term.end_date&&term.end_date<td()?term.end_date:td());
+    const[{data:schoolDays},{data:mine},{data:regs}]=await Promise.all([
+      sb.from('attendance_logs').select('scanned_at').eq('institution_id',institution?.id||prof.institution_id).eq('event_type','entry').eq('status','allowed')
+        .gte('scanned_at',from+'T00:00:00').lte('scanned_at',to+'T23:59:59').limit(20000),
+      sb.from('attendance_logs').select('scanned_at').eq('member_id',memberId).eq('event_type','entry').eq('status','allowed')
+        .gte('scanned_at',from+'T00:00:00').lte('scanned_at',to+'T23:59:59'),
+      classId?sb.from('class_register').select('member_id,reg_date,status').eq('class_id',classId).gte('reg_date',from).lte('reg_date',to):Promise.resolve({data:[]})
+    ]);
+    const days=new Set((schoolDays||[]).map(r=>r.scanned_at.slice(0,10)));(regs||[]).forEach(r=>days.add(r.reg_date));
+    const pres=new Set((mine||[]).map(r=>r.scanned_at.slice(0,10)));
+    (regs||[]).filter(r=>r.member_id===memberId).forEach(r=>{if(r.status==='absent')pres.delete(r.reg_date);else pres.add(r.reg_date);});
+    att={present:pres.size,total:days.size};
+  }
+  // progress across the terms of the same academic year
+  let progress=[];
+  if(term){
+    const yearTerms=academicTerms.filter(t=>t.academic_year===term.academic_year).sort((a,b)=>(a.start_date||'').localeCompare(b.start_date||''));
+    const ids=yearTerms.map(t=>t.id);
+    const{data:all}=ids.length?await sb.from('scores').select('term_id,final_score').eq('member_id',memberId).in('term_id',ids):{data:[]};
+    progress=yearTerms.slice(0,3).map(t=>{const rows=(all||[]).filter(x=>x.term_id===t.id);return{name:t.term_name,total:rows.length?rows.reduce((s,x)=>s+Number(x.final_score||0),0):null};});
+  }
+  const classSize=enr?new Set(enr.map(e=>e.member_id)).size:(rc?.class_size??null);
+  const card=rc||{grading:(gradingConfig?.scale==='gpa'?'gpa':'waec'),status:'draft'};
+  return{memberId,termId,classId,term,cls,student:stu||{id:memberId,full_name:'Student'},scores:sc||[],card:{...card},
+    auto:{present:att.present,total:att.total,classSize},progress};
+}
+function rcView(d){
+  const k=d.card,grading=k.grading==='gpa'?'gpa':'waec';
+  const rows=rcSubjectRows(d.scores,grading);
+  const raw=rows.reduce((s,r)=>s+r.fin,0);
+  const gpa=grading==='gpa'&&rows.length?rows.reduce((s,r)=>s+r.gpa,0)/rows.length:null;
+  const avg=rows.length?raw/rows.length:null;
+  const present=k.attendance_present??d.auto.present,total=k.attendance_total??d.auto.total;
+  return{grading,rows,raw,gpa,avg,present,total,classSize:k.class_size??d.auto.classSize};
+}
+function rcHtml(d){
+  const k=d.card,v=rcView(d),gp=v.grading==='gpa';
+  const ca=gradingConfig?.ca_weight??50,ex=gradingConfig?.exam_weight??50;
+  const inst=institution||{};const logo=safeLogo();
+  const photo=d.student.photo_url&&/^(https:|data:image\/)/.test(d.student.photo_url)?d.student.photo_url:null;
+  return `<div class="rcp">
+  <div class="rcp-head">
+    <div class="rcp-crest">${logo?`<img src="${logo}" alt="">`:`<span>${E(idCardInitials?idCardInitials(inst.name||''):'')}</span>`}</div>
+    <div class="rcp-school"><div class="rcp-name">${E(inst.name||'School')}</div>
+      ${inst.address?`<div>${E(inst.address)}</div>`:''}
+      <div>${inst.contact_phone?'Tel: '+E(inst.contact_phone):''}${inst.contact_phone&&inst.contact_email?' &nbsp;|&nbsp; ':''}${inst.contact_email?'E-mail: '+E(inst.contact_email):''}</div></div>
+    <div class="rcp-photo">${photo?`<img src="${E(photo)}" alt="">`:'PHOTO'}</div>
+  </div>
+  <div class="rcp-banner">STUDENT REPORT</div>
+  <table class="rcp-t rcp-det"><tbody>
+    <tr><th>Student ID</th><td>${E(d.student.member_code||'—')}</td><th>Student Name</th><td colspan="3"><b>${E(d.student.full_name)}</b></td></tr>
+    <tr><th>Class</th><td>${E(d.cls?.class_name||'—')}</td><th>Year</th><td>${E(d.term?.academic_year||'—')}</td><th>Term</th><td>${E(d.term?.term_name||'—')}</td></tr>
+    <tr><th>Vacation Date</th><td>${rcFmtDate(k.vacation_date)}</td><th>Re-opens</th><td>${rcFmtDate(k.reopen_date)}</td><th>Class Size</th><td>${v.classSize??'—'}</td></tr>
+  </tbody></table>
+  <table class="rcp-t rcp-sub"><thead><tr><th style="text-align:left">Subject / Course</th><th>Class Score ${ca}%</th><th>Exams Score ${ex}%</th><th>Total Score 100%</th>${gp?'<th>Subject GPA</th>':''}<th>Grade</th><th>Remarks</th></tr></thead>
+  <tbody>${v.rows.length?v.rows.map(r=>`<tr><td style="text-align:left">${E(r.name)}</td><td>${r.cls.toFixed(1)}</td><td>${(r.exam*ex/100).toFixed(1)}</td><td><b>${r.fin.toFixed(1)}</b></td>${gp?`<td>${r.gpa.toFixed(1)}</td>`:''}<td style="color:${r.color};font-weight:700">${E(r.grade)}</td><td class="rcp-rm">${E(r.remark)}</td></tr>`).join(''):`<tr><td colspan="${gp?7:6}" style="text-align:center;color:#6b7280;padding:14px">No scores have been entered for this term yet.</td></tr>`}</tbody></table>
+  <table class="rcp-t rcp-sum"><tbody><tr>
+    <th>Attendance</th><td>${v.present!=null&&v.total!=null?`<b>${v.present}</b> OUT OF <b>${v.total}</b>`:'—'}</td>
+    <th>Total Raw Score</th><td><b>${v.raw.toFixed(1)}</b></td>
+    <th>${gp?'Final GPA':'Average Score'}</th><td><b>${gp?(v.gpa!=null?v.gpa.toFixed(2):'—'):(v.avg!=null?v.avg.toFixed(1)+'%':'—')}</b></td>
+  </tr></tbody></table>
+  ${d.progress.length?`<table class="rcp-t rcp-prog"><thead><tr><th style="text-align:left">Child Progress (Total Raw Score)</th>${d.progress.map(p=>`<th>${E(p.name)}</th>`).join('')}</tr></thead>
+    <tbody><tr><td style="text-align:left">${E(d.term?.academic_year||'')}</td>${d.progress.map(p=>`<td>${p.total!=null?p.total.toFixed(1):'—'}</td>`).join('')}</tr></tbody></table>`:''}
+  ${k.conduct||k.interest?`<table class="rcp-t"><tbody><tr>${k.conduct?`<th>Conduct</th><td>${E(k.conduct)}</td>`:''}${k.interest?`<th>Interest</th><td>${E(k.interest)}</td>`:''}</tr></tbody></table>`:''}
+  <div class="rcp-box"><div class="rcp-lbl">Class Teacher's Comment</div><div class="rcp-txt">${E(k.teacher_comment||'')||'&nbsp;'}</div>
+    <div class="rcp-sig">${E(k.prepared_by_name||d.cls?.class_teacher||'')}</div></div>
+  ${k.head_comment?`<div class="rcp-box"><div class="rcp-lbl">Head Teacher's Comment</div><div class="rcp-txt">${E(k.head_comment)}</div></div>`:''}
+  <div class="rcp-key">${gp?'Grading: Letter grade + GPA. 3.5–4.0 Advanced · 3.0 Proficient · 2.0–2.9 Approaching proficiency · 1.0–1.9 Developing · below 1.0 Beginning.':'Grading: WAEC. A1 80–100 Excellent · B2 70–79 Very Good · B3 60–69 Good · C4 55–59 · C5 50–54 · C6 45–49 Credit · D7 40–44 · E8 35–39 Pass · F9 below 35 Fail.'}</div>
+  <div class="rcp-foot">${E(inst.name||'')} &middot; School management by NYANSATEK</div>
+</div>`;
+}
+// A real, downloadable PDF of the same card (jsPDF + autoTable, already loaded).
+function rcPdf(d){
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const k=d.card,v=rcView(d),gp=v.grading==='gpa',inst=institution||{};
+  const ca=gradingConfig?.ca_weight??50,ex=gradingConfig?.exam_weight??50;
+  const W=210,M=12;const dark=[17,24,39];
+  const lg=safeLogo();
+  if(lg){try{doc.addImage(lg,/^data:image\/png/.test(lg)?'PNG':'JPEG',M,10,22,22,'school-logo','FAST');}catch(e){}}
+  doc.setDrawColor(120);doc.rect(W-M-22,9,22,26);
+  const ph=d.student.photo_url;
+  if(ph&&/^data:image\/(png|jpeg)/.test(ph)){try{doc.addImage(ph,/png/.test(ph)?'PNG':'JPEG',W-M-21.5,9.5,21,25);}catch(e){}}
+  else{doc.setFontSize(7);doc.setTextColor(150);doc.text('PHOTO',W-M-11,23,{align:'center'});}
+  doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(15);
+  doc.text(doc.splitTextToSize(String(inst.name||'School').toUpperCase(),120),W/2,16,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+  let y=22;
+  if(inst.address){doc.text(String(inst.address).slice(0,90),W/2,y,{align:'center'});y+=4.5;}
+  const line=[inst.contact_phone?'Tel: '+inst.contact_phone:'',inst.contact_email?'E-mail: '+inst.contact_email:''].filter(Boolean).join('   |   ');
+  if(line){doc.text(line,W/2,y,{align:'center'});}
+  doc.setFillColor(...dark);doc.rect(M,38,W-2*M,8,'F');
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('STUDENT REPORT',W/2,43.5,{align:'center'});
+  doc.setTextColor(0);
+  const lab={fontStyle:'bold',fillColor:[243,244,246]};
+  doc.autoTable({startY:49,theme:'grid',margin:{left:M,right:M},styles:{fontSize:8.5,cellPadding:1.8,lineColor:[150,150,150],textColor:0},
+    body:[
+      [{content:'Student ID',styles:lab},d.student.member_code||'—',{content:'Student Name',styles:lab},{content:d.student.full_name,colSpan:3,styles:{fontStyle:'bold'}}],
+      [{content:'Class',styles:lab},d.cls?.class_name||'—',{content:'Year',styles:lab},d.term?.academic_year||'—',{content:'Term',styles:lab},d.term?.term_name||'—'],
+      [{content:'Vacation Date',styles:lab},rcFmtDate(k.vacation_date),{content:'Re-opens',styles:lab},rcFmtDate(k.reopen_date),{content:'Class Size',styles:lab},String(v.classSize??'—')]
+    ]});
+  const head=['Subject / Course','Class Score '+ca+'%','Exams Score '+ex+'%','Total Score 100%'].concat(gp?['Subject GPA']:[]).concat(['Grade','Remarks']);
+  const body=v.rows.length?v.rows.map(r=>[r.name,r.cls.toFixed(1),(r.exam*ex/100).toFixed(1),r.fin.toFixed(1)].concat(gp?[r.gpa.toFixed(1)]:[]).concat([r.grade,r.remark]))
+    :[[{content:'No scores have been entered for this term yet.',colSpan:head.length,styles:{halign:'center',textColor:120}}]];
+  doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},head:[head],body,
+    headStyles:{fillColor:dark,textColor:255,fontSize:7.5,halign:'center',valign:'middle'},styles:{fontSize:8.5,cellPadding:1.8,halign:'center',lineColor:[150,150,150],textColor:0},
+    columnStyles:{0:{halign:'left',cellWidth:44},[head.length-1]:{fontSize:7}}});
+  doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},styles:{fontSize:8.5,cellPadding:2,lineColor:[150,150,150],textColor:0},
+    body:[[{content:'ATTENDANCE',styles:lab},v.present!=null&&v.total!=null?v.present+' OUT OF '+v.total:'—',{content:'TOTAL RAW SCORE',styles:lab},{content:v.raw.toFixed(1),styles:{fontStyle:'bold'}},
+      {content:gp?'FINAL GPA':'AVERAGE SCORE',styles:lab},{content:gp?(v.gpa!=null?v.gpa.toFixed(2):'—'):(v.avg!=null?v.avg.toFixed(1)+'%':'—'),styles:{fontStyle:'bold'}}]]});
+  if(d.progress.length){
+    doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},
+      head:[['Child Progress (Total Raw Score)'].concat(d.progress.map(p=>p.name))],body:[[d.term?.academic_year||''].concat(d.progress.map(p=>p.total!=null?p.total.toFixed(1):'—'))],
+      headStyles:{fillColor:[243,244,246],textColor:0,fontSize:8},styles:{fontSize:8.5,cellPadding:1.8,halign:'center',lineColor:[150,150,150]},columnStyles:{0:{halign:'left'}}});
+  }
+  if(k.conduct||k.interest){
+    const r=[];if(k.conduct)r.push({content:'Conduct',styles:lab},k.conduct);if(k.interest)r.push({content:'Interest',styles:lab},k.interest);
+    doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},body:[r],styles:{fontSize:8.5,cellPadding:1.8,lineColor:[150,150,150],textColor:0}});
+  }
+  const boxes=[["CLASS TEACHER'S COMMENT",k.teacher_comment||'',k.prepared_by_name||d.cls?.class_teacher||'']];
+  if(k.head_comment)boxes.push(["HEAD TEACHER'S COMMENT",k.head_comment,'']);
+  y=doc.lastAutoTable.finalY+4;
+  boxes.forEach(([t,txt,sig])=>{
+    doc.setFontSize(8.5);const lines=doc.splitTextToSize(txt||' ',W-2*M-6);const h=Math.max(20,10+lines.length*4+(sig?6:0));
+    if(y+h>282){doc.addPage();y=14;}
+    doc.setDrawColor(150);doc.rect(M,y,W-2*M,h);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(t,M+3,y+5);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(lines,M+3,y+10);
+    if(sig){doc.setFontSize(7.5);doc.setTextColor(90);doc.text('Class teacher: '+sig,W-M-3,y+h-3,{align:'right'});doc.setTextColor(0);}
+    y+=h+3;
+  });
+  doc.setFontSize(6.8);doc.setTextColor(110);
+  const key=gp?'Grading: Letter grade + GPA. 3.5-4.0 Advanced | 3.0 Proficient | 2.0-2.9 Approaching proficiency | 1.0-1.9 Developing | below 1.0 Beginning.'
+    :'Grading: WAEC. A1 80-100 Excellent | B2 70-79 Very Good | B3 60-69 Good | C4 55-59, C5 50-54, C6 45-49 Credit | D7 40-44, E8 35-39 Pass | F9 below 35 Fail.';
+  if(y>284){doc.addPage();y=14;}
+  doc.text(doc.splitTextToSize(key,W-2*M),M,Math.max(y+2,284));
+  doc.text((inst.name||'')+'  ·  School management by NYANSATEK',W/2,292,{align:'center'});
+  return doc;
+}
+function rcFileName(d){return ('report-'+(d.student.full_name||'student')+'-'+(d.term?.term_name||'term')).replace(/[^\w-]+/g,'-').replace(/-+/g,'-').toLowerCase()+'.pdf';}
+async function rcDownload(memberId,termId,classId){
+  L(true);
+  try{const d=await rcGather(memberId,termId,classId);rcPdf(d).save(rcFileName(d));}
+  catch(e){alert("Couldn't make the PDF: "+(e.message||e));}
+  finally{L(false);}
+}
+
+// ── REPORT CARDS: teacher list ────────────────────────────────
+async function loadTeacherReportCards(){
+  const termId=document.getElementById('trc-term').value,classId=document.getElementById('trc-class').value;
+  const c=document.getElementById('trc-content');
+  if(!termId||!classId){c.innerHTML='<div class="es">Choose a term and one of your classes.</div>';return;}
+  c.innerHTML='<div class="es">Loading...</div>';
+  const[{data:enr,error},{data:sc},{data:cards}]=await Promise.all([
+    sb.from('class_enrollments').select('member_id,members(id,full_name,member_code,is_active)').eq('class_id',classId),
+    sb.from('scores').select('member_id,final_score').eq('term_id',termId).eq('class_id',classId),
+    sb.from('report_cards').select('member_id,status,updated_at,published_at').eq('term_id',termId).eq('class_id',classId)
+  ]);
+  if(error){c.innerHTML=`<div class="es">Couldn't load the class: ${E(error.message)}</div>`;return;}
+  const seen=new Set();
+  const students=(enr||[]).map(e=>e.members).filter(m=>m&&m.is_active!==false&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>a.full_name.localeCompare(b.full_name));
+  if(!students.length){c.innerHTML='<div class="es">No students are enrolled in this class yet.</div>';return;}
+  const cnt={};(sc||[]).forEach(s=>cnt[s.member_id]=(cnt[s.member_id]||0)+1);
+  const cm={};(cards||[]).forEach(r=>cm[r.member_id]=r);
+  const pub=students.filter(s=>cm[s.id]?.status==='published').length,dr=students.filter(s=>cm[s.id]?.status==='draft').length;
+  c.innerHTML=`<p class="hint">${students.length} students · <b>${pub}</b> published to parents · ${dr} draft · ${students.length-pub-dr} not started</p>
+  <div class="trc-list">${students.map(s=>{const st=cm[s.id]?.status;return`
+    <div class="trc-row">
+      <div class="reg-who"><strong>${E(s.full_name)}</strong><span>${E(s.member_code||'')} · ${cnt[s.id]||0} subject score(s)</span></div>
+      <span class="badge ${st==='published'?'bg':st==='draft'?'by':'br'}">${st==='published'?'Published':st==='draft'?'Draft':'Not started'}</span>
+      <div class="trc-act">
+        <button class="btn bsm" onclick="openReportCard('${s.id}','${termId}','${classId}')">${st?'Edit':'Fill report'}</button>
+        ${st?`<button class="btn bsm ghost" onclick="rcDownload('${s.id}','${termId}','${classId}')" title="Download PDF">PDF</button>`:''}
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+
+// ── REPORT CARDS: the form (teacher and admin) ────────────────
+async function openReportCard(memberId,termId,classId){
+  L(true);
+  try{rcState=await rcGather(memberId,termId,classId);}
+  catch(e){L(false);alert("Couldn't open the report: "+(e.message||e));return;}
+  L(false);
+  const d=rcState,k=d.card,isAdmin=prof.role==='admin'||prof.role==='master';
+  const m=document.getElementById('rcm');
+  const val=x=>x==null?'':E(String(x));
+  document.getElementById('rcm-title').textContent=d.student.full_name+' — '+(d.term?.term_name||'');
+  document.getElementById('rcm-form').innerHTML=`
+    <div class="rcm-status">${k.status==='published'?'<span class="badge bg">Published — parents can see and download it</span>':k.id?'<span class="badge by">Draft — parents can\'t see it yet</span>':'<span class="badge br">Not saved yet</span>'}
+      ${k.prepared_by_name?`<span class="hint" style="margin:0">Prepared by ${E(k.prepared_by_name)}</span>`:''}</div>
+    <div class="fg"><label>Grading system</label>
+      <select id="rcf-grading" onchange="rcLive()"><option value="gpa" ${k.grading==='gpa'?'selected':''}>Letter grade + GPA</option><option value="waec" ${k.grading!=='gpa'?'selected':''}>WAEC (A1 – F9)</option></select></div>
+    <div class="rcf-2">
+      <div class="fg"><label>Days present</label><input id="rcf-ap" type="number" min="0" inputmode="numeric" value="${val(k.attendance_present??d.auto.present)}" oninput="rcLive()"></div>
+      <div class="fg"><label>Out of (school days)</label><input id="rcf-at" type="number" min="0" inputmode="numeric" value="${val(k.attendance_total??d.auto.total)}" oninput="rcLive()"></div>
+    </div>
+    <p class="hint" style="margin-top:-4px">Filled in from gate scans and your register (${d.auto.present??0} of ${d.auto.total??0}). Change it if needed.</p>
+    <div class="rcf-2">
+      <div class="fg"><label>Vacation date</label><input id="rcf-vac" type="date" value="${val(k.vacation_date||d.term?.end_date)}" oninput="rcLive()"></div>
+      <div class="fg"><label>Re-opens</label><input id="rcf-reo" type="date" value="${val(k.reopen_date)}" oninput="rcLive()"></div>
+    </div>
+    <div class="rcf-2">
+      <div class="fg"><label>Conduct <span style="font-weight:400">(optional)</span></label><input id="rcf-con" maxlength="80" placeholder="e.g. Very good" value="${val(k.conduct)}" oninput="rcLive()"></div>
+      <div class="fg"><label>Interest <span style="font-weight:400">(optional)</span></label><input id="rcf-int" maxlength="80" placeholder="e.g. Reading, football" value="${val(k.interest)}" oninput="rcLive()"></div>
+    </div>
+    <div class="fg"><label>Class teacher's comment</label><textarea id="rcf-tc" rows="4" maxlength="600" placeholder="How the child did this term and what to work on next" oninput="rcLive()">${val(k.teacher_comment)}</textarea></div>
+    ${isAdmin?`<div class="fg"><label>Head teacher's comment <span style="font-weight:400">(admin)</span></label><textarea id="rcf-hc" rows="3" maxlength="400" oninput="rcLive()">${val(k.head_comment)}</textarea></div>`:''}
+    <p class="hint">Subject scores come from ${isAdmin?'the gradebook':'My Scores'}; ${d.scores.length} subject(s) recorded for this term.</p>
+    <div class="rcm-btns">
+      <button class="btn ghost" onclick="saveReportCard('draft')">Save draft</button>
+      ${k.status==='published'?`<button class="btn ghost" onclick="saveReportCard('draft',true)">Unpublish</button><button class="btn" onclick="saveReportCard('published')">Save changes</button>`
+        :`<button class="btn" onclick="saveReportCard('published')">Publish to parents</button>`}
+      <button class="btn ba" onclick="rcDownloadOpen()">Download PDF</button>
+    </div>`;
+  m.style.display='flex';document.body.style.overflow='hidden';
+  rcLive();
+  setTimeout(()=>document.getElementById('rcf-tc')?.focus({preventScroll:true}),50);
+}
+// Parents: read-only view of a published card, with the download.
+async function rcParentView(memberId,termId){
+  L(true);
+  try{rcState=await rcGather(memberId,termId,null);}
+  catch(e){L(false);alert("Couldn't open the report: "+(e.message||e));return;}
+  L(false);
+  document.getElementById('rcm-title').textContent=rcState.student.full_name+' — '+(rcState.term?.term_name||'');
+  document.getElementById('rcm-form').innerHTML=`<p class="hint">This is the report card prepared by the class teacher${rcState.card.prepared_by_name?' ('+E(rcState.card.prepared_by_name)+')':''}.</p>
+    <div class="rcm-btns"><button class="btn ba" onclick="rcDownloadOpen()">Download PDF</button></div>`;
+  document.getElementById('rcm-preview').innerHTML=rcHtml(rcState);
+  document.getElementById('rcm').style.display='flex';document.body.style.overflow='hidden';
+}
+function rcFormValues(){
+  const num=id=>{const v=document.getElementById(id)?.value;return v===''||v==null?null:Math.max(0,parseInt(v,10)||0);};
+  const str=id=>{const el=document.getElementById(id);return el?(el.value.trim()||null):undefined;};
+  const o={grading:document.getElementById('rcf-grading').value,attendance_present:num('rcf-ap'),attendance_total:num('rcf-at'),
+    vacation_date:str('rcf-vac'),reopen_date:str('rcf-reo'),conduct:str('rcf-con'),interest:str('rcf-int'),teacher_comment:str('rcf-tc')};
+  const hc=str('rcf-hc');if(hc!==undefined)o.head_comment=hc;
+  return o;
+}
+function rcLive(){
+  if(!rcState)return;
+  Object.assign(rcState.card,rcFormValues());
+  if(!rcState.card.prepared_by_name&&prof.role==='teacher')rcState.card.prepared_by_name=prof.display_name||null;
+  document.getElementById('rcm-preview').innerHTML=rcHtml(rcState);
+}
+function closeReportCard(){document.getElementById('rcm').style.display='none';document.body.style.overflow='';rcState=null;}
+function rcDownloadOpen(){if(!rcState)return;if(document.getElementById('rcf-grading'))rcLive();try{rcPdf(rcState).save(rcFileName(rcState));}catch(e){alert("Couldn't make the PDF: "+(e.message||e));}}
+async function saveReportCard(status,unpublish){
+  if(!rcState)return;
+  const d=rcState,f=rcFormValues();
+  if(f.attendance_present!=null&&f.attendance_total!=null&&f.attendance_present>f.attendance_total){alert('Days present cannot be more than the number of school days.');return;}
+  if(status==='published'&&!f.teacher_comment){if(!confirm("There's no class teacher's comment yet. Publish anyway?"))return;}
+  if(status==='published'&&!d.scores.length){if(!confirm('No subject scores have been entered for this student this term. Publish anyway?'))return;}
+  const row={institution_id:prof.institution_id||institution?.id,term_id:d.termId,class_id:d.classId,member_id:d.memberId,...f,
+    class_size:d.auto.classSize??d.card.class_size??null,status,updated_at:new Date().toISOString(),
+    published_at:status==='published'?(d.card.published_at||new Date().toISOString()):null};
+  if(prof.role==='teacher'||!d.card.prepared_by){row.prepared_by=prof.id;row.prepared_by_name=prof.display_name||null;}
+  L(true);
+  const{data,error}=await sb.from('report_cards').upsert(row,{onConflict:'term_id,member_id'}).select().maybeSingle();
+  L(false);
+  if(error){alert("Couldn't save the report: "+error.message);return;}
+  const memberId=d.memberId,termId=d.termId,classId=d.classId;
+  if(data)rcState.card={...rcState.card,...data};
+  alert(status==='published'?'Published. Parents can now see and download this report.':unpublish?'Unpublished. Parents can no longer see it.':'Draft saved.');
+  closeReportCard();
+  if(prof.role==='teacher')loadTeacherReportCards();
+  else if(document.getElementById('rc-content')&&rcTermId===termId)loadReportSummary();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('rcm')?.style.display==='flex')closeReportCard();});
+
+// ── CLASS SCANNING (teacher) ──────────────────────────────────
+// The gate covers the whole school; this scans only for the class whose
+// register is open. A card from another class is refused, not logged.
+let regCamStream=null,regCamLoop=false,regLastCode=null,regLastAt=0;
+function regFlash(msg,kind){
+  const el=document.getElementById('reg-scan-msg');if(!el)return;
+  el.className='reg-flash '+(kind||'');el.innerHTML=msg;
+  clearTimeout(regFlash._t);regFlash._t=setTimeout(()=>{el.className='reg-flash';el.innerHTML='';},4500);
+  try{if(navigator.vibrate)navigator.vibrate(kind==='bad'?[80,60,80]:40);}catch(e){}
+}
+async function regSaveRows(rows){
+  const up=rows.filter(r=>r.status).map(r=>({institution_id:prof.institution_id,class_id:regState.classId,member_id:r.id,reg_date:regState.date,
+    status:r.status,marked_by:prof.id,marked_by_name:prof.display_name||null,updated_at:new Date().toISOString()}));
+  const del=rows.filter(r=>!r.status).map(r=>r.id);
+  if(up.length){const{error}=await sb.from('class_register').upsert(up,{onConflict:'class_id,member_id,reg_date'});if(error)throw error;}
+  if(del.length){const{error}=await sb.from('class_register').delete().eq('class_id',regState.classId).eq('reg_date',regState.date).in('member_id',del);if(error)throw error;}
+  rows.forEach(r=>r.saved=r.status);regState.savedBy=prof.display_name||'you';
+}
+async function regScanCode(raw){
+  const code=String(raw||'').trim();if(!code)return;
+  if(!regState.classId){regFlash('Choose your class first.','bad');return;}
+  const r=regState.rows.find(x=>String(x.member_code||'').toLowerCase()===code.toLowerCase());
+  if(!r){
+    const other=(typeof members!=='undefined'?members:[]).find(m=>String(m.member_code||'').toLowerCase()===code.toLowerCase());
+    const cls=tchClassList.find(c=>c.id===regState.classId);
+    regFlash(other?`&#10060; <b>${E(other.full_name)}</b> is not in ${E(cls?.class_name||'this class')}. Not marked.`:`&#10060; Unknown ID <b>${E(code)}</b>.`,'bad');
+    return;
+  }
+  const as=document.getElementById('reg-scan-as')?.value==='late'?'late':'present';
+  if(r.saved===as){regFlash(`&#9989; <b>${E(r.full_name)}</b> is already marked ${as}.`,'ok');return;}
+  r.status=as;
+  try{await regSaveRows([r]);regFlash(`&#9989; <b>${E(r.full_name)}</b> marked ${as}.`,'ok');}
+  catch(e){r.status=r.saved;regFlash("Couldn't save: "+E(e.message||String(e)),'bad');}
+  renderRegister();
+}
+async function toggleRegCamera(){
+  if(regCamStream){stopRegCamera();return;}
+  if(!navigator.mediaDevices?.getUserMedia){regFlash('This browser cannot use the camera. Type or scan the ID instead.','bad');return;}
+  try{
+    regCamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=document.getElementById('reg-video');v.srcObject=regCamStream;await v.play();
+    document.getElementById('reg-cam-wrap').style.display='block';
+    document.getElementById('reg-cam-btn').innerHTML='&#9632; Stop camera';
+    regCamLoop=true;requestAnimationFrame(regCamTick);
+  }catch(e){regFlash("Couldn't open the camera: "+E(e.message||String(e)),'bad');stopRegCamera();}
+}
+function stopRegCamera(){
+  regCamLoop=false;
+  if(regCamStream){regCamStream.getTracks().forEach(t=>t.stop());regCamStream=null;}
+  const w=document.getElementById('reg-cam-wrap');if(w)w.style.display='none';
+  const b=document.getElementById('reg-cam-btn');if(b)b.innerHTML='&#128247; Scan with camera';
+}
+function regCamTick(){
+  if(!regCamLoop)return;
+  const v=document.getElementById('reg-video'),c=document.getElementById('reg-canvas');
+  if(v&&v.readyState===v.HAVE_ENOUGH_DATA&&typeof jsQR!=='undefined'){
+    c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d',{willReadFrequently:true});
+    x.drawImage(v,0,0,c.width,c.height);
+    const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+    if(q&&q.data){const t=q.data.trim(),now=Date.now();if(t!==regLastCode||now-regLastAt>4000){regLastCode=t;regLastAt=now;regScanCode(t);}}
+  }
+  requestAnimationFrame(regCamTick);
+}
+
+// ── ADMIN: CLASS-BY-CLASS ATTENDANCE ──────────────────────────
+let caData=null;
+async function loadClassAttendance(){
+  const from=document.getElementById('ca-from').value||td(),to=document.getElementById('ca-to').value||from;
+  const c=document.getElementById('ca-content');
+  if(to<from){c.innerHTML='<div class="es">The "To" date is before the "From" date.</div>';return;}
+  c.innerHTML='<div class="es">Loading...</div>';
+  const iid=prof.institution_id;
+  const[{data:cls},{data:enr},{data:reg},{data:logs}]=await Promise.all([
+    sb.from('school_classes').select('id,class_name,level,class_teacher,is_active').eq('institution_id',iid).order('class_name'),
+    sb.from('class_enrollments').select('class_id,member_id,members(id,full_name,member_code,is_active)').eq('institution_id',iid),
+    sb.from('class_register').select('class_id,member_id,reg_date,status,marked_by_name,updated_at').eq('institution_id',iid).gte('reg_date',from).lte('reg_date',to).limit(50000),
+    sb.from('attendance_logs').select('member_id,scanned_at').eq('institution_id',iid).eq('event_type','entry').eq('status','allowed')
+      .gte('scanned_at',from+'T00:00:00').lte('scanned_at',to+'T23:59:59').limit(50000)
+  ]);
+  const gateDays={};(logs||[]).forEach(l=>{(gateDays[l.member_id]||(gateDays[l.member_id]=new Set())).add(l.scanned_at.slice(0,10));});
+  const rows=(cls||[]).filter(k=>k.is_active!==false).map(k=>{
+    const seen=new Set();
+    const studs=(enr||[]).filter(e=>e.class_id===k.id&&e.members&&e.members.is_active!==false&&!seen.has(e.member_id)&&seen.add(e.member_id)).map(e=>e.members);
+    const rg=(reg||[]).filter(r=>r.class_id===k.id);
+    const days=[...new Set(rg.map(r=>r.reg_date))].sort();
+    const cnt={present:0,late:0,absent:0};rg.forEach(r=>cnt[r.status]=(cnt[r.status]||0)+1);
+    const last=rg.slice().sort((a,b)=>(b.updated_at||'').localeCompare(a.updated_at||''))[0];
+    const possible=studs.length*days.length;
+    const gate=studs.reduce((s,m)=>s+[...(gateDays[m.id]||[])].length,0);
+    return{...k,studs,rg,days,cnt,last,possible,gate,rate:possible?(cnt.present+cnt.late)/possible*100:null};
+  });
+  caData={from,to,rows};
+  const single=from===to;
+  if(!rows.length){c.innerHTML='<div class="es">No classes set up yet.</div>';return;}
+  const taken=rows.filter(r=>r.days.length).length;
+  c.innerHTML=`<p class="hint">${single?new Date(from+'T12:00:00').toLocaleDateString([],{weekday:'long',day:'numeric',month:'short',year:'numeric'}):E(from)+' to '+E(to)} · register taken in <b>${taken}</b> of ${rows.length} classes.</p>
+  <div class="ca-grid">${rows.map((r,i)=>`
+    <button type="button" class="ca-card${r.days.length?'':' none'}" onclick="showClassAttendance(${i})">
+      <div class="ca-top"><b>${E(r.class_name)}</b><span>${E(r.class_teacher||'No class teacher')}</span></div>
+      ${r.days.length?`<div class="ca-rate"><i style="width:${Math.round(r.rate)}%"></i></div>
+      <div class="ca-nums"><span class="ok">${r.cnt.present} present</span>${r.cnt.late?`<span class="lt">${r.cnt.late} late</span>`:''}<span class="no">${r.cnt.absent} absent</span></div>
+      <div class="ca-meta">${single?`${r.studs.length-r.rg.length>0?(r.studs.length-r.rg.length)+' not marked · ':''}`:r.days.length+' day(s) · '}${Math.round(r.rate)}% attendance · by ${E(r.last?.marked_by_name||'—')}</div>`
+      :`<div class="ca-meta">Register not taken${single?'':' in this period'} · ${r.studs.length} on roll · ${r.gate} gate scan(s)</div>`}
+    </button>`).join('')}</div>
+  <div id="ca-detail"></div>`;
+}
+function showClassAttendance(i){
+  const r=caData.rows[i],d=document.getElementById('ca-detail');const single=caData.from===caData.to;
+  const by={};r.rg.forEach(x=>{(by[x.member_id]||(by[x.member_id]={present:0,late:0,absent:0,last:null}))[x.status]++;by[x.member_id].last=x.status;});
+  const studs=r.studs.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name));
+  d.innerHTML=`<div class="card" style="margin-top:12px;">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <h3 style="font-size:.92rem;color:var(--p);margin:0">${E(r.class_name)} — ${single?'register':'attendance'}</h3>
+      <button class="btn bsm ghost" onclick="downloadClassAttendancePDF(${i})">&#128190; PDF</button></div>
+    ${!studs.length?'<div class="es">No students enrolled.</div>':`<div style="overflow-x:auto;"><table><thead><tr><th>Student</th>${single?'<th>Status</th>':'<th style="text-align:center">Present</th><th style="text-align:center">Late</th><th style="text-align:center">Absent</th><th style="text-align:center">Rate</th>'}</tr></thead>
+    <tbody>${studs.map(m=>{const b=by[m.id];const st=b?.last;const tot=b?b.present+b.late+b.absent:0;return`<tr><td><strong>${E(m.full_name)}</strong><br><span style="font-size:.7rem;color:var(--g)">${E(m.member_code||'')}</span></td>
+      ${single?`<td>${st?`<span class="badge ${st==='present'?'bg':st==='late'?'by':'br'}">${st[0].toUpperCase()+st.slice(1)}</span>`:'<span style="color:var(--g)">Not marked</span>'}</td>`
+      :`<td style="text-align:center">${b?.present||0}</td><td style="text-align:center">${b?.late||0}</td><td style="text-align:center">${b?.absent||0}</td><td style="text-align:center">${tot?Math.round((b.present+b.late)/tot*100)+'%':'—'}</td>`}</tr>`;}).join('')}</tbody></table></div>`}
+  </div>`;
+  d.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function downloadClassAttendancePDF(i){
+  const r=caData.rows[i];const{jsPDF}=window.jspdf;const doc=new jsPDF();
+  const single=caData.from===caData.to;
+  doc.setFontSize(14);doc.text(institution?.name||'School',14,16);pdfLogo(doc);
+  doc.setFontSize(11);doc.text('Class attendance — '+r.class_name,14,24);
+  doc.setFontSize(9);doc.setTextColor(120);doc.text((single?caData.from:caData.from+' to '+caData.to)+' · Class teacher: '+(r.class_teacher||'—'),14,30);
+  const by={};r.rg.forEach(x=>{(by[x.member_id]||(by[x.member_id]={present:0,late:0,absent:0,last:null}))[x.status]++;by[x.member_id].last=x.status;});
+  const studs=r.studs.slice().sort((a,b)=>a.full_name.localeCompare(b.full_name));
+  doc.autoTable({startY:36,head:[single?['Student','Code','Status']:['Student','Code','Present','Late','Absent']],
+    body:studs.map(m=>{const b=by[m.id];return single?[m.full_name,m.member_code||'',b?.last||'Not marked']:[m.full_name,m.member_code||'',b?.present||0,b?.late||0,b?.absent||0];}),
+    headStyles:{fillColor:[17,24,39]},styles:{fontSize:9}});
+  doc.save(('attendance-'+r.class_name+'-'+caData.from).replace(/[^\w-]+/g,'-').toLowerCase()+'.pdf');
+}
+
 // ── POPULATE ts-class dropdown ────────────────────────────────
 // When admin opens Teachers tab, populate class select
 function populateTsClassSel(){
@@ -6709,5 +7427,12 @@ if('serviceWorker' in navigator){
   });
 })();
 </script>
+<!-- REPORT CARD EDITOR / VIEWER -->
+<div id="rcm" role="dialog" aria-modal="true" aria-labelledby="rcm-title">
+  <div class="rcm-panel">
+    <div class="rcm-top"><h3 id="rcm-title">Report card</h3><button class="rcm-x" onclick="closeReportCard()" aria-label="Close">&times;</button></div>
+    <div class="rcm-body"><div id="rcm-form"></div><div id="rcm-preview"></div></div>
+  </div>
+</div>
 </body>
 </html>
