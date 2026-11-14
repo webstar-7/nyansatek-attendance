@@ -1,10 +1,11 @@
-const CACHE_NAME = 'nyansatek-school-v2';
+const CACHE_NAME = 'nyansatek-school-v3';
 const APP_SHELL = [
   './',              // the actual page (index.html), whatever it's served as
   './manifest.json',
   './apple-touch-icon.png',
   './favicon-32x32.png',
-  './favicon.svg'
+  './favicon.svg',
+  './icon-192.png'
 ];
 
 // Install: pre-cache the app shell. Each resource is fetched and cached
