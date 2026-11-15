@@ -1511,8 +1511,8 @@ const GH=n=>'GH\u20B5'+(n||0).toFixed(2);
 const GHP=n=>'GHS '+(n||0).toFixed(2); // PDF/SMS-safe — jsPDF core fonts & GSM-7 SMS don't support the ₵ glyph
 
 // ── AUTO ID NUMBER GENERATOR ────────────────────────────────────
-// Format: {SCHOOL INITIALS}_{S|T|P}_{0001}, e.g. Olivako International
-// School -> OIS_S_0001, OIS_T_0001, OIS_P_0001. Sequence is scoped per
+// Format: {SCHOOL INITIALS}_{S|T|P}_{0001}, e.g. Demo International
+// School -> DIS_S_0001, DIS_T_0001, DIS_P_0001. Sequence is scoped per
 // institution + type and derived by scanning existing codes, since this
 // app has no server-side counter.
 function schoolInitials(){
