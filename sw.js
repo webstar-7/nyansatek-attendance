@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nyansatek-school-v3';
+const CACHE_NAME = 'nyansatek-school-v4';
 const APP_SHELL = [
   './',              // the actual page (index.html), whatever it's served as
   './manifest.json',

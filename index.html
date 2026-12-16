@@ -4286,6 +4286,27 @@ function swPTab(tab){
   if(tab==='patt')renderParentAttendance(parentSelectedChildId);
 }
 
+// A child's attendance as the parent sees it: the teacher's class register and gate scans together.
+// The register decides the day when the teacher has marked it; otherwise an allowed gate entry counts as present.
+const ymdLocal=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+async function parentAttendanceDays(memberId,daysBack){
+  const from=new Date();from.setDate(from.getDate()-(daysBack||120));
+  const[{data:reg},{data:logs}]=await Promise.all([
+    sb.from('class_register').select('reg_date,status,marked_by_name,updated_at').eq('member_id',memberId).gte('reg_date',ymdLocal(from)).order('reg_date',{ascending:false}).limit(500),
+    sb.from('attendance_logs').select('scanned_at,event_type,status,source').eq('member_id',memberId).gte('scanned_at',from.toISOString()).order('scanned_at',{ascending:true}).limit(2000)
+  ]);
+  const days={};const day=k=>days[k]=days[k]||{date:k,reg:null,inAt:null,outAt:null,denied:false};
+  (reg||[]).forEach(r=>{day(r.reg_date).reg=r;});
+  (logs||[]).forEach(l=>{const d=day(ymdLocal(l.scanned_at));
+    if(l.status!=='allowed'){d.denied=true;return;}
+    if(l.event_type==='exit')d.outAt=l.scanned_at;else if(!d.inAt)d.inAt=l.scanned_at;});
+  const list=Object.values(days).sort((a,b)=>a.date<b.date?1:-1);
+  list.forEach(d=>{d.status=d.reg?d.reg.status:(d.inAt?'present':(d.denied?'denied':''));});
+  return list;
+}
+const attBadge=st=>st==='present'?'<span class="badge bg">Present</span>':st==='late'?'<span class="badge by">Late</span>':st==='absent'?'<span class="badge br">Absent</span>':st==='denied'?'<span class="badge br">Gate: not allowed in</span>':'<span style="color:var(--g)">Not marked yet</span>';
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
 async function renderParentOverview(memberId){
   const c=document.getElementById('tp-pov');
   c.innerHTML='<div class="es">Loading...</div>';
@@ -4294,8 +4315,10 @@ async function renderParentOverview(memberId){
   const classId=await getMemberClassId(memberId);
   const{data:cls}=classId?await sb.from('school_classes').select('*').eq('id',classId).single():{data:null};
   const fee=await checkFeeStatus(memberId);
-  const{count:presentCount}=await sb.from('attendance_logs').select('id',{count:'exact',head:true})
-    .eq('member_id',memberId).eq('status','allowed');
+  const att=await parentAttendanceDays(memberId,120);
+  const presentCount=att.filter(d=>d.status==='present'||d.status==='late').length;
+  const today=att.find(d=>d.date===ymdLocal(new Date()));
+  const todayHtml=today?attBadge(today.status)+(today.reg?` <span style="color:var(--g);font-size:.8rem;">by ${E(today.reg.marked_by_name||'teacher')}</span>`:'')+(today.inAt?` <span style="color:var(--g);font-size:.8rem;">· in at the gate ${hm(today.inAt)}</span>`:'')+(today.outAt?` <span style="color:var(--g);font-size:.8rem;">· left ${hm(today.outAt)}</span>`:''):attBadge('');
   const photoHtml=m.photo_url
     ?`<img src="${E(m.photo_url)}" style="width:96px;height:96px;border-radius:10px;object-fit:cover;border:2px solid var(--b);">`
     :`<div style="width:96px;height:96px;border-radius:10px;background:var(--bg);border:2px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:2rem;">&#128100;</div>`;
@@ -4309,7 +4332,8 @@ async function renderParentOverview(memberId){
           <tr><td style="padding:3px 0;color:var(--g);width:140px;">Class</td><td>${E(cls?cls.class_name+' ('+cls.level+')':(m.class_or_dept||'—'))}</td></tr>
           <tr><td style="padding:3px 0;color:var(--g);">Gender</td><td>${E(m.gender||'—')}</td></tr>
           <tr><td style="padding:3px 0;color:var(--g);">Fees Balance</td><td style="font-weight:700;color:${fee.balance>0?'var(--d)':'var(--s)'};">${GH(fee.balance)}${fee.term?' ('+E(fee.term)+')':''}</td></tr>
-          <tr><td style="padding:3px 0;color:var(--g);">Days Present</td><td>${presentCount||0}</td></tr>
+          <tr><td style="padding:3px 0;color:var(--g);">Today</td><td>${todayHtml}</td></tr>
+          <tr><td style="padding:3px 0;color:var(--g);">Days Present</td><td>${presentCount||0} <span style="color:var(--g);font-size:.8rem;">(last 4 months)</span></td></tr>
         </tbody></table>
       </div>
     </div>
@@ -4380,14 +4404,15 @@ async function renderParentFees(memberId){
 async function renderParentAttendance(memberId){
   const c=document.getElementById('tp-patt');
   c.innerHTML='<div class="es">Loading...</div>';
-  const{data:logs}=await sb.from('attendance_logs').select('*')
-    .eq('member_id',memberId).order('scanned_at',{ascending:false}).limit(30);
-  if(!logs||!logs.length){c.innerHTML='<div class="es">No attendance records yet.</div>';return;}
-  c.innerHTML=`<div class="card"><table><thead><tr><th>Date</th><th>Time</th><th>Event</th><th>Status</th></tr></thead>
-    <tbody>${logs.map(l=>`<tr><td>${E(new Date(l.scanned_at).toLocaleDateString())}</td>
-      <td>${E(new Date(l.scanned_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</td>
-      <td style="text-transform:capitalize;">${E(l.event_type||'—')}</td>
-      <td style="color:${l.status==='allowed'?'var(--s)':'var(--d)'};font-weight:600;text-transform:capitalize;">${E(l.status||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+  const days=(await parentAttendanceDays(memberId,120)).slice(0,40);
+  if(!days.length){c.innerHTML='<div class="es">No attendance records yet.</div>';return;}
+  const n=s=>days.filter(d=>d.status===s).length;
+  c.innerHTML=`<div class="card"><p class="hint" style="margin-top:0">Present ${n('present')} · Late ${n('late')} · Absent ${n('absent')} — from the class register and the school gate.</p>
+    <div style="overflow-x:auto;"><table><thead><tr><th>Date</th><th>Status</th><th>Marked by</th><th>Gate in</th><th>Gate out</th></tr></thead>
+    <tbody>${days.map(d=>`<tr><td>${E(new Date(d.date+'T12:00:00').toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'}))}</td>
+      <td>${attBadge(d.status)}</td>
+      <td style="color:var(--g)">${d.reg?E(d.reg.marked_by_name||'Teacher'):(d.inAt?'Gate scan':'—')}</td>
+      <td>${d.inAt?hm(d.inAt):'—'}</td><td>${d.outAt?hm(d.outAt):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 // ── MASTER ────────────────────────────────────────────────────
