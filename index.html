@@ -4144,6 +4144,7 @@ function renderGuide(){
     ${ol([
       `Go to <b>Admin → Teachers</b> and fill in <b>Create New Teacher</b> (name, email, phone). ${open('ts')}`,
       'A temporary password is shown <b>once</b> — write it down and give it to the teacher with their email. They choose their own password at first sign-in.',
+      'Teacher forgot their password? In <b>Teacher Accounts</b>, tap <b>Reset password</b> beside their name and give them the new temporary password (or send it by SMS). Never create a second account for the same teacher.',
       'Under <b>Assign Subject to Teacher</b>, pick the teacher, class and subject. Repeat for each subject they teach.',
       'Under <b>Teacher Profile</b>, add their photo, then tap <b>ID</b> to print their staff ID card.',
       `Optionally make them class teacher when creating or editing a class. ${open('cl')}`
@@ -4169,7 +4170,8 @@ function renderGuide(){
       'Note the temporary password shown once and give it to the staff member. They set their own at first sign-in.',
       'Staff can scan at the gate and on any bus, so one person can cover for another.',
       'Tap <b>📷 Photo</b> beside a staff member to add their photo, then <b>ID</b> to print their staff ID card.',
-      'When someone leaves, tap <b>Deactivate</b>. Their login stops at once, but their past scans keep their name.'
+      'When someone leaves, tap <b>Deactivate</b>. Their login stops at once, but their past scans keep their name.',
+      'Forgotten password? Tap <b>Reset password</b> beside their name and give them the new temporary password (or send it by SMS). Never create a second account for the same person.'
     ])}`)}
   ${gate}
   ${sec('bus','Setting up and scanning on buses',`
@@ -6325,6 +6327,7 @@ async function loadStaffAccountsList(){
     <td><span class="badge ${s.is_active?'bg':'br'}">${s.is_active?'Active':'Deactivated'}</span></td>
     <td style="white-space:nowrap;"><button class="btn bsm" onclick="openPhotoEditor('staff','${s.id}')">&#128247; Photo</button>
       <button class="btn bsm ba" onclick="printStaffID('${s.id}')">&#127760; ID</button>
+      <button class="btn bsm" title="Forgotten password? Give them a new temporary one" onclick="resetAccountPassword('${s.id}')">&#128273; Reset password</button>
       ${s.is_active
       ?`<button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="setStaffStatus('${s.id}','deactivate','${E(s.display_name||s.full_name||'this staff member')}')">Deactivate</button>`
       :`<button class="btn bsm" style="color:var(--s);border-color:var(--s);" onclick="setStaffStatus('${s.id}','reactivate','${E(s.display_name||s.full_name||'this staff member')}')">Reactivate</button>`}
@@ -6532,6 +6535,45 @@ async function callBillingEndpoint(endpoint,reference,extra){
   }
 }
 
+// ── RESET A FORGOTTEN PASSWORD (teachers, staff, parents) ──────
+// The admin gets a new temporary password to hand over (or SMS); the
+// person chooses their own at the next sign-in, like a new account.
+async function resetAccountPassword(id){
+  const{data:p}=await sb.from('inst_profiles').select('id,display_name,email,phone,role,staff_code').eq('id',id).maybeSingle();
+  const name=p?.display_name||'this person';
+  if(!confirm(`Reset the password for ${name}?\n\nThey get a new temporary password and must choose their own when they next sign in.`))return;
+  L(true);
+  let r;
+  try{
+    const{data,error}=await sb.functions.invoke('admin-reset-password',{body:{target_id:id}});
+    if(error||data?.error)throw new Error(await fnErrorText(error,data,'Could not reset the password.'));
+    r=data;
+  }catch(err){L(false);alert('Error: '+err.message);return;}
+  L(false);
+  const email=r.email||p?.email||'';
+  const msg=`${institution?.name||'School'}: your NYANSATEK School login. Email: ${email} Temporary password: ${r.temp_password} Sign in at nyansatek.school and choose your own password.`;
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+  ov.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);">
+    <h3 style="margin:0 0 10px;">New temporary password</h3>
+    <p style="margin:0 0 12px;">Give these to <strong>${E(name)}</strong>${p?.staff_code?` (${E(p.staff_code)})`:''}:</p>
+    <div style="padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;line-height:1.7;">
+      Email: <strong>${E(email)}</strong><br>
+      Temporary password: <strong style="font-size:1.15rem;letter-spacing:1px;font-family:monospace;">${E(r.temp_password)}</strong>
+    </div>
+    <p class="hint" style="margin:10px 0 0;">They will choose their own password when they sign in. This is shown only once.</p>
+    <div id="rp-sms-st" class="hint" style="margin-top:8px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;">
+      ${p?.phone?`<button class="btn bsm ba" id="rp-sms">&#128241; Send by SMS to ${E(p.phone)}</button>`:''}
+      <button class="btn bsm" id="rp-close">Done</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#rp-close').onclick=()=>ov.remove();
+  const sb2=ov.querySelector('#rp-sms');
+  if(sb2)sb2.onclick=async()=>{sb2.disabled=true;sb2.textContent='Sending…';const ok=await sendSMS(p.phone,msg);
+    ov.querySelector('#rp-sms-st').textContent=ok?'Sent by SMS.':'The SMS did not go through. Read the password to them instead.';sb2.textContent=ok?'Sent ✓':'Try SMS again';sb2.disabled=ok;};
+}
+
 // ── TEACHER ACCOUNTS: list + deactivate/reactivate ─────────────
 async function loadTeacherAccountsList(){
   const c=document.getElementById('ta-list');if(!c)return;
@@ -6548,6 +6590,7 @@ async function loadTeacherAccountsList(){
     <td><span class="badge ${t.is_active?'bg':'br'}">${t.is_active?'Active':'Deactivated'}</span></td>
     <td>
       <button class="btn bsm ba" onclick='printTeacherID(${JSON.stringify(t)})'>&#127760; ID</button>
+      <button class="btn bsm" title="Forgotten password? Give them a new temporary one" onclick="resetAccountPassword('${t.id}')">&#128273; Reset password</button>
       ${t.is_active
       ?`<button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="setTeacherStatus('${t.id}','deactivate','${E(t.display_name||t.full_name||'this teacher')}')">Deactivate</button>`
       :`<button class="btn bsm" style="color:var(--s);border-color:var(--s);" onclick="setTeacherStatus('${t.id}','reactivate','${E(t.display_name||t.full_name||'this teacher')}')">Reactivate</button>`}
