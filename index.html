@@ -2222,7 +2222,7 @@ async function boot2(){
       document.getElementById('sus-admin-body').style.display=prof.role==='admin'?'block':'none';
       document.getElementById('sus-nonadmin-body').style.display=prof.role==='admin'?'none':'block';
       if(prof.role==='admin'){
-        document.getElementById('sus-plan').value=(inst.plan_key==='yearly'?'Yearly':'Monthly')+' \u2014 GH\u20B5'+(inst.plan_key==='yearly'?'1,500/yr':'150/mo');
+        {const pl=SCHOOL_CATALOG[inst.plan_key];document.getElementById('sus-plan').value=pl?pl.label+' \u2014 GH\u20B5'+(pl.price/100).toLocaleString()+(pl.cycle==='yearly'?'/yr':'/mo'):(inst.plan_key||'Unknown plan');}
       }
       scr('x');
       return;
