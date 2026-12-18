@@ -529,6 +529,8 @@ main>.view.on{animation:viewIn .3s ease both;}
 @keyframes viewIn{from{opacity:0}to{opacity:1}}
 .es{background:rgba(255,255,255,.6);border-radius:12px;}
 .gd-reel{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.gd-video video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#1b220c;display:block;margin-bottom:10px;}
+.gd-video h3{margin:0 0 4px;}
 .gd-reel video{width:260px;max-width:100%;aspect-ratio:1;border-radius:14px;background:#1a210b;box-shadow:var(--sh2);object-fit:cover;}
 .gd-reel>div{flex:1 1 220px;}
 .gd-reel h3{font-size:1rem;color:var(--p);margin-bottom:4px;}
@@ -4069,10 +4071,13 @@ function renderGuide(){
       'Open <b>My Children</b> and pick a child if you have more than one at the school.',
       'Use the tabs to see <b>Results</b>, <b>Fees</b> (balance and payments) and <b>Attendance</b> (arrival and departure times).'
     ])}<p class="hint">Don’t see your child? Contact the school office so they can link your account.</p>`, role==='parent');
+  // The narrated video guide for this user, at the top of the page (made from these written steps).
+  const who=role==='admin'?'admin':role==='teacher'?'teacher':role==='parent'?'parent':'staff';
+  const vLen={admin:'about 5 minutes',teacher:'about 2 minutes',parent:'about a minute',staff:'about 2 minutes'}[who];
+  const guideVideo=`<div class="card gd-video"><video controls playsinline preload="none" poster="assets/guides/school-${who}.jpg" aria-label="Video guide: how to use NYANSATEK School"><source src="assets/guides/school-${who}.mp4" type="video/mp4"></video>
+    <h3>Watch: how to use NYANSATEK School</h3><p class="hint" style="margin:0">A narrated walkthrough of the steps below, ${vLen}. Turn your sound on.</p></div>`;
   if(role!=='admin'){
-    el.innerHTML=`<div class="card gd-intro"><h2>How to use</h2><p class="hint">Short guides for the screens you have access to. Tap a heading to open it.</p></div>
-      <div class="card gd-reel"><video muted loop playsinline autoplay preload="metadata" poster="assets/school-reel.jpg" aria-label="A 20-second tour of the app"><source src="assets/school-reel.mp4" type="video/mp4"></video>
-    <div><h3>A 20-second tour</h3><p class="hint" style="margin:0">Gate scanning with parent texts, class registers, report cards in GPA or WAEC, and the parent portal: the whole school in one app.</p></div></div>
+    el.innerHTML=`${guideVideo}<div class="card gd-intro"><h2>How to use</h2><p class="hint">Short guides for the screens you have access to. Tap a heading to open it.</p></div>
       ${role==='parent'?parent:role==='teacher'?teacher:gate+bus}`;
     return;
   }
@@ -4095,14 +4100,12 @@ function renderGuide(){
     ['Pickups','pu','Add the people allowed to collect each student, with a photo, and print their pickup cards.'],
     ['Teachers','ts','Create teacher logins, assign them subjects, add their photo and print staff ID cards.']
   ];
-  el.innerHTML=`
+  el.innerHTML=`${guideVideo}
   <div class="card gd-intro">
     <h2>How to use NYANSATEK School Management System</h2>
     <p class="hint">Everything you need to set up your school and run it day to day. Tap a heading to open it; the buttons take you straight to the right screen.</p>
     <div class="gd-jump">${['setup','tabs','student','teacher-ob','parent-ob','pickup','staff','gate','bus','fees','grades','ids','sms','daily'].map((k,i)=>`<a href="#gd-${k}" onclick="document.getElementById('gd-${k}').open=true">${['Setting up','What each screen does','Students','Teachers','Parents','Pickups','Staff','Gate','Bus','Fees','Grades & report cards','ID cards','Text messages & Settings','Daily routine'][i]}</a>`).join('')}</div>
   </div>
-  <div class="card gd-reel"><video muted loop playsinline autoplay preload="metadata" poster="assets/school-reel.jpg" aria-label="A 20-second tour of the app"><source src="assets/school-reel.mp4" type="video/mp4"></video>
-    <div><h3>A 20-second tour</h3><p class="hint" style="margin:0">Gate scanning with parent texts, class registers, report cards in GPA or WAEC, and the parent portal: the whole school in one app.</p></div></div>
   ${sec('setup','Setting up your school (do these in order)',`
     <p>A new school takes about an hour to set up. The <b>Overview</b> screen ticks these off as you go.</p>
     ${ol([
