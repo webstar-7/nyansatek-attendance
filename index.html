@@ -5115,6 +5115,8 @@ async function saveAllScores(containerId){
     const compEls=Array.from(row.querySelectorAll('[data-comp]'));
     if(!esIn||!compEls.length)return;
     const mid=compEls[0].dataset.mid;if(!mid)return;
+    // a student whose boxes were all left empty is skipped, not saved as 0 in every subject
+    if(esIn.value.trim()===''&&compEls.every(el=>el.value.trim()===''))return;
     const caComponentsObj={};
     let caRaw=0;
     compEls.forEach(el=>{
@@ -5224,9 +5226,30 @@ async function loadReportSummary(){
     <td>${tcMap[s.id]?`<span class="badge ${tcMap[s.id].status==='published'?'bg':'by'}">${tcMap[s.id].status==='published'?'Published':'Draft'}</span><br><span style="font-size:.68rem;color:var(--g);">${E(tcMap[s.id].prepared_by_name||'')}</span>`:'<span class="badge br">Not started</span>'}</td>
     <td style="white-space:nowrap;"><button class="btn bsm" onclick="openReportCard('${s.id}','${rcTermId}','${rcClassId}')">${tcMap[s.id]?'Open':'Fill'}</button>
       ${tcMap[s.id]?`<button class="btn bsm ghost" onclick="rcDownload('${s.id}','${rcTermId}','${rcClassId}')">PDF</button>`:''}
-      <button class="btn bsm ba" onclick='printOneRC(${JSON.stringify({id:s.id,full_name:s.full_name,member_code:s.member_code,position:s.position,total:s.total,avg:s.avg})},${JSON.stringify(s.scores)},${n})'>Print</button></td>
+      <button class="btn bsm ba" onclick="rcPrint(['${s.id}'])">Print</button></td>
   </tr>`).join('')}</tbody></table></div>
-  <button class="btn bf" style="margin-top:10px;" onclick='printAllRC(${JSON.stringify(studentData)},${n})'>Print All Report Cards</button>`;
+  <button class="btn bf" style="margin-top:10px;" onclick='rcPrint(${JSON.stringify(studentData.map(s=>s.id))})'>Print All Report Cards</button>
+  <p class="hint">Printing uses the same report card parents see: the teacher's attendance, comments and the student's photo.</p>`;
+}
+// Print one or many report cards exactly as the preview shows them, as one PDF.
+async function rcPrint(ids){
+  if(!ids||!ids.length)return;
+  if(!window.jspdf?.jsPDF){alert('The PDF tool is still loading. Try again in a moment.');return;}
+  const w=window.open('','_blank');
+  if(w){try{w.document.write('<p style="font-family:sans-serif;padding:20px">Preparing '+ids.length+' report card(s)…</p>');}catch(e){}}
+  L(true);
+  try{
+    let doc=null;
+    for(const id of ids){
+      const d=await rcGather(id,rcTermId,rcClassId);
+      if(doc)doc.addPage();
+      doc=rcPdf(d,doc);
+    }
+    const cls=classes.find(c=>c.id===rcClassId),term=academicTerms.find(t=>t.id===rcTermId);
+    const name=('report-cards-'+(cls?.class_name||'class')+'-'+(term?.term_name||'term')).replace(/[^\w-]+/g,'-').toLowerCase()+'.pdf';
+    if(w&&!w.closed){w.location.href=doc.output('bloburl');}else{doc.save(name);}
+  }catch(e){if(w)try{w.close();}catch(_){}alert("Couldn't prepare the report cards: "+(e.message||e));}
+  finally{L(false);}
 }
 function printOneRC(student,scores,n){
   const cls=classes.find(c=>c.id===rcClassId);
@@ -6939,6 +6962,19 @@ async function rcGather(memberId,termId,classId){
     classId?sb.from('class_enrollments').select('member_id').eq('class_id',classId):Promise.resolve({data:null})
   ]);
   classId=classId||rc?.class_id||(sc||[])[0]?.class_id||null;
+  // Only the scores of this card's class. A student enrolled in two classes by mistake
+  // (or moved) would otherwise show every subject twice, the other class's at 0.0.
+  let scores=sc||[];
+  if(classId){const own=scores.filter(x=>x.class_id===classId);if(own.length)scores=own;}
+  // position in class: rank by total marks among the class's students this term
+  let position=null,ranked=null;
+  if(classId&&scores.length){
+    const{data:cs}=await sb.from('scores').select('member_id,final_score').eq('term_id',termId).eq('class_id',classId);
+    const tot={};(cs||[]).forEach(x=>tot[x.member_id]=(tot[x.member_id]||0)+Number(x.final_score||0));
+    const mine=tot[memberId]??scores.reduce((a,x)=>a+Number(x.final_score||0),0);
+    position=1+Object.entries(tot).filter(([id,t])=>id!==memberId&&t>mine+1e-9).length;ranked=Object.keys(tot).length;
+  }
+  const photoData=await rcPhotoData(stu?.photo_url);
   let cls=(typeof classes!=='undefined'&&classes.find?.(c=>c.id===classId))||tchClassList.find(c=>c.id===classId)||null;
   if(!cls&&classId){const{data}=await sb.from('school_classes').select('id,class_name,class_teacher').eq('id',classId).maybeSingle();cls=data;}
   // attendance worked out from gate scans and the class register (the card can override it)
@@ -6967,9 +7003,23 @@ async function rcGather(memberId,termId,classId){
   }
   const classSize=enr?new Set(enr.map(e=>e.member_id)).size:(rc?.class_size??null);
   const card=rc||{grading:(gradingConfig?.scale==='gpa'?'gpa':'waec'),status:'draft'};
-  return{memberId,termId,classId,term,cls,student:stu||{id:memberId,full_name:'Student'},scores:sc||[],card:{...card},
-    auto:{present:att.present,total:att.total,classSize},progress};
+  return{memberId,termId,classId,term,cls,student:stu||{id:memberId,full_name:'Student'},scores,card:{...card},
+    auto:{present:att.present,total:att.total,classSize},progress,position,ranked,photoData};
 }
+// The student's photo as a JPEG data URL, so the PDF can carry it (jsPDF can't load web addresses).
+async function rcPhotoData(url){
+  if(!url)return null;
+  if(/^data:image\/(png|jpeg)/.test(url))return url;
+  if(!/^(https:|data:image\/)/.test(url))return null;
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=url;setTimeout(no,8000);});
+    const c=document.createElement('canvas'),sc=Math.min(1,400/Math.max(img.naturalWidth,img.naturalHeight));
+    c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',0.88);
+  }catch(e){return null;}
+}
+function rcPos(d){return d.position?ordinal(d.position)+(d.ranked?' / '+d.ranked:''):null;}
 function rcView(d){
   const k=d.card,grading=k.grading==='gpa'?'gpa':'waec';
   const rows=rcSubjectRows(d.scores,grading);
@@ -7004,6 +7054,7 @@ function rcHtml(d){
     <th>Attendance</th><td>${v.present!=null&&v.total!=null?`<b>${v.present}</b> OUT OF <b>${v.total}</b>`:'—'}</td>
     <th>Total Raw Score</th><td><b>${v.raw.toFixed(1)}</b></td>
     <th>${gp?'Final GPA':'Average Score'}</th><td><b>${gp?(v.gpa!=null?v.gpa.toFixed(2):'—'):(v.avg!=null?v.avg.toFixed(1)+'%':'—')}</b></td>
+    ${rcPos(d)?`<th>Position</th><td><b>${E(rcPos(d))}</b></td>`:''}
   </tr></tbody></table>
   ${d.progress.length?`<table class="rcp-t rcp-prog"><thead><tr><th style="text-align:left">Child Progress (Total Raw Score)</th>${d.progress.map(p=>`<th>${E(p.name)}</th>`).join('')}</tr></thead>
     <tbody><tr><td style="text-align:left">${E(d.term?.academic_year||'')}</td>${d.progress.map(p=>`<td>${p.total!=null?p.total.toFixed(1):'—'}</td>`).join('')}</tr></tbody></table>`:''}
@@ -7016,16 +7067,16 @@ function rcHtml(d){
 </div>`;
 }
 // A real, downloadable PDF of the same card (jsPDF + autoTable, already loaded).
-function rcPdf(d){
-  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+function rcPdf(d,into){
+  const{jsPDF}=window.jspdf;const doc=into||new jsPDF({unit:'mm',format:'a4'});
   const k=d.card,v=rcView(d),gp=v.grading==='gpa',inst=institution||{};
   const ca=gradingConfig?.ca_weight??50,ex=gradingConfig?.exam_weight??50;
   const W=210,M=12;const dark=[17,24,39];
   const lg=safeLogo();
   if(lg){try{doc.addImage(lg,/^data:image\/png/.test(lg)?'PNG':'JPEG',M,10,22,22,'school-logo','FAST');}catch(e){}}
   doc.setDrawColor(120);doc.rect(W-M-22,9,22,26);
-  const ph=d.student.photo_url;
-  if(ph&&/^data:image\/(png|jpeg)/.test(ph)){try{doc.addImage(ph,/png/.test(ph)?'PNG':'JPEG',W-M-21.5,9.5,21,25);}catch(e){}}
+  const ph=d.photoData;
+  if(ph){try{doc.addImage(ph,/^data:image\/png/.test(ph)?'PNG':'JPEG',W-M-21.5,9.5,21,25);}catch(e){}}
   else{doc.setFontSize(7);doc.setTextColor(150);doc.text('PHOTO',W-M-11,23,{align:'center'});}
   doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(15);
   doc.text(doc.splitTextToSize(String(inst.name||'School').toUpperCase(),120),W/2,16,{align:'center'});
@@ -7052,7 +7103,8 @@ function rcPdf(d){
     columnStyles:{0:{halign:'left',cellWidth:44},[head.length-1]:{fontSize:7}}});
   doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},styles:{fontSize:8.5,cellPadding:2,lineColor:[150,150,150],textColor:0},
     body:[[{content:'ATTENDANCE',styles:lab},v.present!=null&&v.total!=null?v.present+' OUT OF '+v.total:'—',{content:'TOTAL RAW SCORE',styles:lab},{content:v.raw.toFixed(1),styles:{fontStyle:'bold'}},
-      {content:gp?'FINAL GPA':'AVERAGE SCORE',styles:lab},{content:gp?(v.gpa!=null?v.gpa.toFixed(2):'—'):(v.avg!=null?v.avg.toFixed(1)+'%':'—'),styles:{fontStyle:'bold'}}]]});
+      {content:gp?'FINAL GPA':'AVERAGE SCORE',styles:lab},{content:gp?(v.gpa!=null?v.gpa.toFixed(2):'—'):(v.avg!=null?v.avg.toFixed(1)+'%':'—'),styles:{fontStyle:'bold'}}]
+      .concat(rcPos(d)?[{content:'POSITION',styles:lab},{content:rcPos(d),styles:{fontStyle:'bold'}}]:[])]});
   if(d.progress.length){
     doc.autoTable({startY:doc.lastAutoTable.finalY+3,theme:'grid',margin:{left:M,right:M},
       head:[['Child Progress (Total Raw Score)'].concat(d.progress.map(p=>p.name))],body:[[d.term?.academic_year||''].concat(d.progress.map(p=>p.total!=null?p.total.toFixed(1):'—'))],
