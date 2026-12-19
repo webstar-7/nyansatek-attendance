@@ -1,0 +1,4 @@
+-- Applied 2026-12-19 (efgckodcvtzrjiabcktf): student_record_counts(), delete_student() for admins
+-- (refused when fee payments or pick-up logs exist), and members DELETE limited to admin/master
+-- (the old members_staff_write ALL policy let teachers delete students).
+-- See the Supabase migration "delete_student_safely" for the full text.
