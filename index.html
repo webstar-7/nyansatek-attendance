@@ -5238,6 +5238,10 @@ async function loadReportSummary(){
   const cls=classes.find(c=>c.id===rcClassId);
   const n=studentData.length;
   document.getElementById('rc-content').innerHTML=`
+  <label class="rc-posopt" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd,#e5e7eb);border-radius:8px;margin-bottom:10px;cursor:pointer;">
+    <input type="checkbox" style="width:20px;height:20px;" ${institution?.show_positions!==false?'checked':''} onchange="setShowPositions(this.checked,this)">
+    <span><b>Show positions on report cards</b><br><span class="hint" style="margin:0;">${institution?.show_positions!==false?'Parents see each child\'s position in class (1st, 2nd…) on the report card and the printout.':'Positions are hidden from parents and printouts. You still see the ranking below.'}</span></span>
+  </label>
   <p class="hint">Ranked by total marks across all subjects. ${n} students — ${E(cls?.class_name||'')} — ${E(term?.term_name||'')}</p>
   <p class="hint"><b>Teacher's reports:</b> ${studentData.filter(s=>tcMap[s.id]?.status==='published').length} published to parents, ${studentData.filter(s=>tcMap[s.id]?.status==='draft').length} draft, ${studentData.filter(s=>!tcMap[s.id]).length} not started. Open one to read it, add the head teacher's comment or download the PDF.</p>
   <div style="overflow-x:auto;"><table><thead><tr><th style="text-align:center;">Pos.</th><th>Student</th><th style="text-align:center;">Subjects</th>
@@ -5255,6 +5259,16 @@ async function loadReportSummary(){
   </tr>`).join('')}</tbody></table></div>
   <button class="btn bf" style="margin-top:10px;" onclick='rcPrint(${JSON.stringify(studentData.map(s=>s.id))})'>Print All Report Cards</button>
   <p class="hint">Printing uses the same report card parents see: the teacher's attendance, comments and the student's photo.</p>`;
+}
+// School-wide switch: show or hide class positions on report cards (preview, parents, PDF).
+async function setShowPositions(on,el){
+  if(!confirm(on?'Show each student\'s position in class on report cards and printouts?':'Hide positions from report cards and printouts? Parents will no longer see them. You can turn this back on at any time.')){if(el)el.checked=!on;return;}
+  L(true);
+  const{error}=await sb.from('institutions').update({show_positions:on}).eq('id',prof.institution_id);
+  L(false);
+  if(error){alert('Could not save: '+error.message);if(el)el.checked=!on;return;}
+  if(institution)institution.show_positions=on;
+  if(typeof loadReportSummary==='function')loadReportSummary();
 }
 // Print one or many report cards exactly as the preview shows them, as one PDF.
 async function rcPrint(ids){
@@ -7044,7 +7058,7 @@ async function rcPhotoData(url){
     return c.toDataURL('image/jpeg',0.88);
   }catch(e){return null;}
 }
-function rcPos(d){return d.position?ordinal(d.position)+(d.ranked?' / '+d.ranked:''):null;}
+function rcPos(d){return institution?.show_positions!==false&&d.position?ordinal(d.position)+(d.ranked?' / '+d.ranked:''):null;}
 function rcView(d){
   const k=d.card,grading=k.grading==='gpa'?'gpa':'waec';
   const rows=rcSubjectRows(d.scores,grading);
