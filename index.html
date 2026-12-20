@@ -2891,6 +2891,27 @@ async function sendSMS(phone,message){
 }
 
 // ── MEMBERS ───────────────────────────────────────────────────
+// Correct the spelling of a student's or staff member's name. For staff, the database also
+// corrects the name on their classes, report cards, register marks and gate scans.
+async function renamePerson(kind,id){
+  const q=kind==='student'?sb.from('members').select('full_name').eq('id',id):sb.from('inst_profiles').select('display_name').eq('id',id);
+  const{data}=await q.maybeSingle();
+  const old=kind==='student'?data?.full_name:data?.display_name;
+  const nm=prompt(`Correct the name${kind==='student'?' of this student':''}:`,old||'');
+  if(nm==null)return;
+  const clean=nm.trim().replace(/\s+/g,' ');
+  if(!clean||clean===old)return;
+  L(true);const{data:r,error}=await sb.rpc('rename_person',{p_kind:kind,p_id:id,p_name:clean});L(false);
+  if(error){alert('Could not change the name: '+error.message);return;}
+  const also=[];
+  if(r.classes)also.push(r.classes+' class'+(r.classes>1?'es':''));
+  if(r.report_cards)also.push(r.report_cards+' report card'+(r.report_cards>1?'s':''));
+  if(r.register)also.push(r.register+' register mark'+(r.register>1?'s':''));
+  if(r.scans)also.push(r.scans+' gate scan'+(r.scans>1?'s':''));
+  alert(`Name changed:\n${r.old}  →  ${r.new}`+(also.length?`\n\nAlso corrected on ${also.join(', ')}.`:''));
+  if(kind==='student'){if(typeof loadMembers==='function')loadMembers();}
+  else{try{if(document.getElementById('ta-list'))loadTeacherAccountsList();}catch(e){} try{if(document.getElementById('staff-list'))loadStaffAccountsList();}catch(e){} try{if(typeof loadClasses==='function')loadClasses();}catch(e){}}
+}
 // Delete a student registered twice or by mistake. Shows what goes with the record first;
 // refused by the database when fee payments or pick-ups exist (deactivate those instead).
 async function deleteStudent(id){
@@ -2959,7 +2980,7 @@ function renderMemberList(list){
     <td>${E(m.class_or_dept||'—')}</td>
     <td>${E(m.guardian_phone||'—')}</td>
     <td><span class="badge ${m.is_active?'bg':'br'}">${m.is_active?'Active':'Inactive'}</span></td>
-    <td style="white-space:nowrap;"><button class="btn bsm" onclick="openPhotoEditor('member','${m.id}')">&#128247; Photo</button> <button class="btn bsm ba" onclick='printMemberID(${JSON.stringify(m)})'>&#127760; ID</button>${prof?.role==='admin'||prof?.role==='master'?` <button class="btn bsm" style="color:var(--d);border-color:var(--d);" title="Registered twice or by mistake? Delete this record" onclick="deleteStudent('${m.id}')">&#128465; Delete</button>`:''}</td>
+    <td style="white-space:nowrap;"><button class="btn bsm" onclick="openPhotoEditor('member','${m.id}')">&#128247; Photo</button> <button class="btn bsm ba" onclick='printMemberID(${JSON.stringify(m)})'>&#127760; ID</button>${prof?.role==='admin'||prof?.role==='master'?` <button class="btn bsm" style="color:var(--d);border-color:var(--d);" title="Registered twice or by mistake? Delete this record" onclick="deleteStudent('${m.id}')">&#128465; Delete</button>`:''}${prof?.role==='admin'||prof?.role==='master'?` <button class="btn bsm" title="Correct the spelling of this name" onclick="renamePerson('student','${m.id}')">&#9999;&#65039; Edit name</button>`:''}</td>
   </tr>`).join('')}</tbody></table>`;
 }
 
@@ -6445,6 +6466,7 @@ async function loadStaffAccountsList(){
     <td><span class="badge ${s.is_active?'bg':'br'}">${s.is_active?'Active':'Deactivated'}</span></td>
     <td style="white-space:nowrap;"><button class="btn bsm" onclick="openPhotoEditor('staff','${s.id}')">&#128247; Photo</button>
       <button class="btn bsm ba" onclick="printStaffID('${s.id}')">&#127760; ID</button>
+      <button class="btn bsm" title="Correct the spelling of this name" onclick="renamePerson('staff','${s.id}')">&#9999;&#65039; Edit name</button>
       <button class="btn bsm" title="Forgotten password? Give them a new temporary one" onclick="resetAccountPassword('${s.id}')">&#128273; Reset password</button>
       ${s.is_active
       ?`<button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="setStaffStatus('${s.id}','deactivate','${E(s.display_name||s.full_name||'this staff member')}')">Deactivate</button>`
@@ -6708,6 +6730,7 @@ async function loadTeacherAccountsList(){
     <td><span class="badge ${t.is_active?'bg':'br'}">${t.is_active?'Active':'Deactivated'}</span></td>
     <td>
       <button class="btn bsm ba" onclick='printTeacherID(${JSON.stringify(t)})'>&#127760; ID</button>
+      <button class="btn bsm" title="Correct the spelling of this name" onclick="renamePerson('staff','${t.id}')">&#9999;&#65039; Edit name</button>
       <button class="btn bsm" title="Forgotten password? Give them a new temporary one" onclick="resetAccountPassword('${t.id}')">&#128273; Reset password</button>
       ${t.is_active
       ?`<button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="setTeacherStatus('${t.id}','deactivate','${E(t.display_name||t.full_name||'this teacher')}')">Deactivate</button>`

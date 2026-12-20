@@ -1,0 +1,4 @@
+-- Applied 2026-12-20 (efgckodcvtzrjiabcktf): rename_person(kind, id, name). Admin/master only.
+-- student: members.full_name. staff: inst_profiles.display_name plus the copies on
+-- school_classes.class_teacher, report_cards.prepared_by_name, class_register.marked_by_name,
+-- attendance_logs.scanned_by_name_snapshot. Full text in the Supabase migration "rename_person".
