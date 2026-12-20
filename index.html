@@ -3203,8 +3203,60 @@ async function renderGuardiansPanel(memberId){
         <strong>${E(g.inst_profiles?.display_name||'—')}</strong> ${g.is_primary?'<span class="badge bg">Primary</span>':''}<br>
         <span class="hint">${E(g.relationship||'—')} · ${E(g.inst_profiles?.email||'—')}${g.inst_profiles?.phone?' · '+E(g.inst_profiles.phone):''}</span>
       </div>
-      <button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="removeGuardianLink('${g.id}')">Remove</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn bsm ba" onclick="linkParentToMoreChildren('${g.inst_profiles?.id}')">&#128106; Link to more children</button>
+        <button class="btn bsm" style="color:var(--d);border-color:var(--d);" onclick="removeGuardianLink('${g.id}')">Remove</button>
+      </div>
     </div>`).join('');
+}
+
+// Link one parent to several children at once (a parent with 4 children in the school).
+async function linkParentToMoreChildren(guardianId){
+  if(!guardianId)return;
+  const[{data:par},{data:links},{data:kids}]=await Promise.all([
+    sb.from('inst_profiles').select('id,display_name,email').eq('id',guardianId).maybeSingle(),
+    sb.from('guardian_members').select('member_id').eq('guardian_id',guardianId),
+    sb.from('members').select('id,full_name,member_code,is_active').eq('institution_id',prof.institution_id).order('full_name')]);
+  const linked=new Set((links||[]).map(l=>l.member_id));
+  const students=(kids||[]).filter(k=>k.is_active!==false);
+  const cur=students.find(k=>k.id===spCurrentMemberId);
+  const surname=w=>(w||'').trim().split(/\s+/).filter(x=>x.length>2).map(x=>x.toUpperCase());
+  const fam=new Set([...surname(par?.display_name),...surname(cur?.full_name)]);
+  const likely=k=>surname(k.full_name).some(x=>fam.has(x));
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+  ov.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);">
+    <h3 style="margin:0 0 4px;">Link ${E(par?.display_name||'parent')} to more children</h3>
+    <p class="hint" style="margin:0 0 10px;">Tick each of their children. Children already linked are shown ticked and greyed out.</p>
+    <input id="lm-q" placeholder="Search student name or ID…" style="margin-bottom:8px;">
+    <div style="display:flex;gap:8px;margin-bottom:8px;"><input id="lm-rel" placeholder="Relationship (e.g. Father)" style="flex:1;"></div>
+    <div id="lm-list" style="overflow:auto;flex:1;border:1px solid var(--b);border-radius:8px;min-height:180px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button class="btn bsm" id="lm-x">Cancel</button><button class="btn bsm ba" id="lm-go">Link selected</button></div></div>`;
+  document.body.appendChild(ov);
+  const pick=new Set();
+  const draw=()=>{
+    const q=ov.querySelector('#lm-q').value.trim().toLowerCase();
+    let rows=students.filter(k=>!q||k.full_name.toLowerCase().includes(q)||(k.member_code||'').toLowerCase().includes(q));
+    if(!q)rows=rows.filter(k=>linked.has(k.id)||likely(k)||pick.has(k.id));
+    rows.sort((a,b)=>(linked.has(b.id)-linked.has(a.id))||(likely(b)-likely(a))||a.full_name.localeCompare(b.full_name));
+    ov.querySelector('#lm-list').innerHTML=(rows.length?rows.slice(0,60).map(k=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--b);${linked.has(k.id)?'opacity:.55;':''}">
+        <input type="checkbox" data-id="${k.id}" ${linked.has(k.id)||pick.has(k.id)?'checked':''} ${linked.has(k.id)?'disabled':''} style="width:18px;height:18px;">
+        <span>${E(k.full_name)} <span class="hint">${E(k.member_code||'')}${linked.has(k.id)?' · already linked':likely(k)?' · same surname':''}</span></span></label>`).join('')
+      :'<div class="es" style="padding:10px;">'+(q?'No student matches.':'Type a name above to find their children.')+'</div>');
+    ov.querySelectorAll('#lm-list input[data-id]').forEach(cb=>cb.onchange=()=>{cb.checked?pick.add(cb.dataset.id):pick.delete(cb.dataset.id);});
+  };
+  ov.querySelector('#lm-q').oninput=draw;draw();
+  ov.querySelector('#lm-x').onclick=()=>ov.remove();
+  ov.querySelector('#lm-go').onclick=async()=>{
+    if(!pick.size){alert('Tick at least one child.');return;}
+    const rel=ov.querySelector('#lm-rel').value.trim()||null;
+    L(true);
+    const{error}=await sb.from('guardian_members').upsert([...pick].map(id=>({guardian_id:guardianId,member_id:id,relationship:rel,is_primary:false})),{onConflict:'guardian_id,member_id',ignoreDuplicates:true});
+    L(false);
+    if(error){alert('Could not link: '+error.message);return;}
+    ov.remove();alert(`${par?.display_name||'The parent'} is now linked to ${pick.size} more child${pick.size>1?'ren':''}. They will see every linked child when they sign in.`);
+    await renderGuardiansPanel(spCurrentMemberId);
+  };
 }
 
 async function removeGuardianLink(linkId){
@@ -3245,7 +3297,11 @@ async function linkExistingParent(){
   if(!guardianId){alert('Search and select a parent account first.');return;}
   const{error}=await sb.from('guardian_members').insert({
     guardian_id:guardianId,member_id:spCurrentMemberId,relationship:rel||null,is_primary:primary});
-  if(error){alert('Could not link parent: '+error.message);return;}
+  if(error){
+    if(/guardian_members_guardian_id_member_id_key|duplicate key/i.test(error.message)){
+      alert(document.getElementById('gm-existing-search').value+' is already linked to this student.\n\nTo link them to their other children, tap "Link to more children" beside their name below.');
+    }else alert('Could not link parent: '+error.message);
+    return;}
   document.getElementById('gm-existing-search').value='';document.getElementById('gm-existing-id').value='';
   document.getElementById('gm-existing-rel').value='';document.getElementById('gm-existing-primary').checked=false;
   await renderGuardiansPanel(spCurrentMemberId);
