@@ -1509,8 +1509,14 @@ main>.view.on{animation:viewIn .3s ease both;}
 <script>
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const E=s=>!s?'':String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const GH=n=>'GH\u20B5'+(n||0).toFixed(2);
-const GHP=n=>'GHS '+(n||0).toFixed(2); // PDF/SMS-safe — jsPDF core fonts & GSM-7 SMS don't support the ₵ glyph
+let CURS='GH\u20B5',CUR='GHS',DEC=2,CCODE='GH';
+// Country and currency of this school (institutions.country / currency). Fees and balances follow it;
+// NYANSATEK's own plan is always billed in cedis. Texts go through Hubtel, which is Ghana only for now.
+const LOC_CUR={GHS:['GH\u20B5',2,'Ghana cedi'],NGN:['\u20A6',2,'Nigerian naira'],XOF:['CFA ',0,'West African CFA franc'],XAF:['FCFA ',0,'Central African CFA franc'],LRD:['L$',2,'Liberian dollar'],USD:['$',2,'US dollar']};
+const LOC_CC={GH:['Ghana','GHS'],NG:['Nigeria','NGN'],TG:['Togo','XOF'],CI:['C\u00F4te d\u2019Ivoire','XOF'],CM:['Cameroon','XAF'],LR:['Liberia','USD']};
+function applyLoc(o){CCODE=(o&&LOC_CC[o.country])?o.country:'GH';CUR=(o&&LOC_CUR[o.currency])?o.currency:LOC_CC[CCODE][1];CURS=LOC_CUR[CUR][0];DEC=LOC_CUR[CUR][1];}
+const GH=n=>CURS+(n||0).toFixed(DEC);
+const GHP=n=>CUR+' '+(n||0).toFixed(DEC); // PDF/SMS-safe — jsPDF core fonts & GSM-7 SMS don't support the ₵ glyph
 
 // ── AUTO ID NUMBER GENERATOR ────────────────────────────────────
 // Format: {SCHOOL INITIALS}_{S|T|P}_{0001}, e.g. Demo International
@@ -2208,11 +2214,11 @@ async function boot2(){
       try{
         const{data:instData,error:instErr}=await sb.from('institutions').select('*').eq('id',prof.institution_id).single();
         if(instErr)throw instErr;
-        inst=instData;
+        inst=instData; applyLoc(inst);
       }catch(e){
         console.warn('Live institution fetch failed, trying offline cache:',e);
         const cached=getCachedSessionOffline();
-        if(cached&&cached.institution&&cached.institution.id===prof.institution_id)inst=cached.institution;
+        if(cached&&cached.institution&&cached.institution.id===prof.institution_id){inst=cached.institution;applyLoc(inst);}
       }
     }
     // Suspension is only enforced against institution data we actually
@@ -2237,7 +2243,7 @@ async function boot2(){
   // Stash whatever institution data we resolved (live or cached) so
   // initInstitution()/initParent() don't need to re-fetch it to boot —
   // they'll still try to refresh it live and update this if they can.
-  institution=inst;
+  institution=inst; applyLoc(inst);
 
   if(prof.must_change_password){L(false);scr('f');return;}
   if(prof.role==='master')await initMaster();else if(prof.role==='parent')await initParent();else await initInstitution();
@@ -2330,7 +2336,7 @@ async function initInstitution(){
   try{
     const{data:inst,error}=await sb.from('institutions').select('*').eq('id',prof.institution_id).single();
     if(error)throw error;
-    institution=inst;
+    institution=inst; applyLoc(inst);
     cacheSessionOffline(prof,institution);
   }catch(e){
     console.warn('Could not refresh institution live, using cached copy if available:',e);
@@ -2883,6 +2889,7 @@ function buildBusNotifMsg(member,allowed,balance,busName){
 // previously a call to a Netlify function -- migrated as part of the
 // move off Netlify (see the matching change in the POS app).
 async function sendSMS(phone,message){
+  if(CCODE!=='GH')return false;   // texts go through Hubtel, which is Ghana only for now
   try{
     const{data,error}=await sb.functions.invoke('school-send-sms',{body:{phone,message}});
     if(error||data?.error){console.error('SMS failed:',error||data?.error);return false;}
@@ -3533,7 +3540,7 @@ function buildReceiptHtml(p,totalPaid,termAmt,balance){
   const contact=[institution?.address,institution?.contact_phone,institution?.contact_email].filter(Boolean).map(E).join(' &nbsp;|&nbsp; ');
   const receiptNo=E(p.receipt_ref||('PAY-'+String(p.id).slice(0,8).toUpperCase()));
   const dateStr=E(p.payment_date?new Date(p.payment_date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):new Date(p.created_at).toLocaleDateString());
-  const fmt=n=>'GHS '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt=n=>CUR+' '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const row=(k,v)=>`<div class="r"><span>${k}</span><b>${v}</b></div>`;
   const copy=(label,top)=>`<section class="half${top?' top':''}">
     <header style="background:${th.c1};">
@@ -3920,6 +3927,21 @@ function printSenderLetter(){
 }
 
 // ── SETTINGS VIEW ─────────────────────────────────────────────
+function locCardHtml(){
+  if(!prof||prof.role!=='admin')return '';
+  const opt=(obj,sel,lab)=>Object.keys(obj).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+E(lab(k))+'</option>').join('');
+  return '<div class="card st-card"><h2>Country and currency</h2><p class="hint">Fees, payments and balances are shown in this currency. Changing it doesn\u2019t convert amounts you have already entered.</p>'+
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;"><div class="fg" style="min-width:220px;"><label>Country</label><select id="st-cc" onchange="document.getElementById(\'st-cur\').value=LOC_CC[this.value][1]">'+opt(LOC_CC,CCODE,k=>LOC_CC[k][0])+'</select></div>'+
+    '<div class="fg" style="min-width:260px;"><label>Currency</label><select id="st-cur">'+opt(LOC_CUR,CUR,k=>LOC_CUR[k][2]+' ('+LOC_CUR[k][0].trim()+')')+'</select></div></div>'+
+    '<button class="btn ba" onclick="saveLoc()">Save country and currency</button></div>';
+}
+async function saveLoc(){
+  const cc=document.getElementById('st-cc').value,cu=document.getElementById('st-cur').value;
+  L(true);const{error}=await sb.rpc('set_institution_locale',{p_country:cc,p_currency:cu});L(false);
+  if(error){alert('Could not save: '+error.message);return;}
+  if(institution){institution.country=cc;institution.currency=cu;}applyLoc({country:cc,currency:cu});
+  alert('Saved. The app will reload to show '+LOC_CUR[cu][2]+'.');location.reload();
+}
 async function loadSettingsView(){
   const el=document.getElementById('stv');if(!el)return;
   el.innerHTML='<div class="es">Loading settings…</div>';
@@ -3931,8 +3953,8 @@ async function loadSettingsView(){
   const sw=(key,title,desc)=>`<label class="st-row"><span><b>${title}</b><small>${desc}</small></span>
     <input type="checkbox" class="st-sw" id="st-${key}" ${s[key]?'checked':''}></label>`;
   const pct=used!==null&&allowance?Math.min(100,Math.round(used/allowance*100)):0;
-  el.innerHTML=`${logoCardHtml()}
-  <div class="card st-card">
+  el.innerHTML=`${logoCardHtml()}${locCardHtml()}${CCODE!=='GH'?'<div class="card st-card"><h2>Text messages to parents</h2><p class="hint">Texts to parents are available for schools in Ghana for now. We\u2019ll switch them on for '+E(LOC_CC[CCODE][0])+' as soon as they\u2019re ready.</p></div>':''}
+  <div class="card st-card" style="${CCODE!=='GH'?'display:none':''}">
     <h2>Text messages to parents</h2>
     <p class="hint">Choose which automatic texts your school sends. Every text counts towards your monthly SMS allowance, so turning off the ones you don’t need keeps costs down.</p>
     <div class="st-usage"><div><b>${used===null?'—':used.toLocaleString()}</b> of ${Number(allowance).toLocaleString()} texts used this month</div>
@@ -4093,7 +4115,7 @@ async function loadOverview(){
     ${tile('In school today',ovNum(present),'ar','',present!==null&&studentsN?Math.round(present/studentsN*100)+'% of students':'')}
     ${tile('Not in yet',ovNum(notIn),'ar','',outIds.size?ovNum(outIds.size)+' signed out':'')}
     ${tile('Denied at gate today',ovNum(logsToday?deniedToday:null),'ar',deniedToday?'warn':'')}
-    ${tile('Fees collected',feesCollected===null?'—':'GH\u20B5'+feesCollected.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),'fp','',feeTermLabel?E(feeTermLabel):'No active fee term')}
+    ${tile('Fees collected',feesCollected===null?'—':CURS+feesCollected.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),'fp','',feeTermLabel?E(feeTermLabel):'No active fee term')}
     ${tile('Teachers',ovNum(teachers),'ts')}
   </div>
   <div class="ov-grid">
@@ -4351,7 +4373,7 @@ let parentChildren=[],parentSelectedChildId=null;
 async function initParent(){
   buildNav('parent');
   const{data:inst}=await sb.from('institutions').select('*').eq('id',prof.institution_id).single();
-  institution=inst;
+  institution=inst; applyLoc(inst);
   document.getElementById('hbiz').innerText=inst?.name||'Institution';
   document.getElementById('fbiz').innerText=inst?.name||'Institution';
   swV('pv');
@@ -5614,7 +5636,7 @@ function downloadFeeDefaultersPDF(){
   doc.setFontSize(11);doc.text('Fee Defaulters — '+(rpFeeTerm?.term_name||''),14,24);
   doc.setFontSize(9);doc.setTextColor(120);doc.text('Generated '+new Date().toLocaleDateString(),14,30);
   doc.autoTable({startY:36,
-    head:[['Student','Code','Class','Guardian Phone','Balance (GHS)']],
+    head:[['Student','Code','Class','Guardian Phone','Balance ('+CUR+')']],
     body:sel.map(m=>[m.full_name,m.member_code,m.class_or_dept||'—',m.guardian_phone||'—',(m.balance||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]),
     headStyles:{fillColor:[17,24,39]},styles:{fontSize:9}
   });
