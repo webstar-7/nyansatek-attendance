@@ -26,6 +26,9 @@ const BILLING_API_BASE = "https://nyansatek.systems/.netlify/functions"; // rene
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<!-- English or French (Phase 5): the dictionary, then the translator (after jsPDF, so PDFs are translated too) -->
+<script src="nt-i18n-fr.js"></script>
+<script src="nt-i18n.js"></script>
 <script src="https://js.paystack.co/v2/inline.js"></script>
 <style>
 /* ─────────────────────────────────────────────────────────────
@@ -570,6 +573,7 @@ main>.view.on{animation:viewIn .3s ease both;}
         </div></div>
       <button type="submit" class="btn ba bf" id="lbtn">Sign In</button>
     </form>
+    <div data-nt-lang style="margin-top:14px;text-align:center;font-size:13.5px;color:#64748b"></div>
   </div>
 </div>
 
@@ -846,7 +850,7 @@ main>.view.on{animation:viewIn .3s ease both;}
             <h2 style="font-size:.92rem;">Gate Fee Policy</h2>
             <p class="hint">Controls whether an outstanding balance actually blocks entry at the Gate or on a Bus scan. Both default to 0 — deny on any balance, from day one of the term — until set otherwise.</p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-              <div class="fg"><label>Denial Threshold (GH&#8373;)</label>
+              <div class="fg"><label>Denial Threshold (<span data-cur>GH&#8373;</span>)</label>
                 <input type="number" step="0.01" min="0" id="fp-denial-threshold" placeholder="0">
                 <p class="hint" style="margin-top:2px;margin-bottom:0;">Balance must exceed this to be denied — e.g. set to 20 to ignore small stray balances.</p></div>
               <div class="fg"><label>Grace Period (days)</label>
@@ -863,7 +867,7 @@ main>.view.on{animation:viewIn .3s ease both;}
                 <input type="text" id="ft-name" placeholder="e.g. Term 1 — 2026"></div>
               <div class="fg"><label>Class</label>
                 <select id="ft-class"><option value="">All Classes (default rate)</option></select></div>
-              <div class="fg"><label>Amount (GH&#8373;) *</label>
+              <div class="fg"><label>Amount (<span data-cur>GH&#8373;</span>) *</label>
                 <input type="number" step="0.01" id="ft-amt"></div>
               <div class="fg"><label>Start Date *</label><input type="date" id="ft-start"></div>
               <div class="fg"><label>End Date *</label><input type="date" id="ft-end"></div>
@@ -895,7 +899,7 @@ main>.view.on{animation:viewIn .3s ease both;}
               </div>
               <div class="fg"><label>Fee Term</label>
                 <select id="fp-term"><option value="">-- Select Term --</option></select></div>
-              <div class="fg"><label>Amount Paid (GH&#8373;)</label>
+              <div class="fg"><label>Amount Paid (<span data-cur>GH&#8373;</span>)</label>
                 <input type="number" step="0.01" id="fp-amt"></div>
               <div class="fg"><label>Payment Method</label>
                 <select id="fp-pm">
@@ -1514,9 +1518,12 @@ let CURS='GH\u20B5',CUR='GHS',DEC=2,CCODE='GH';
 // NYANSATEK's own plan is always billed in cedis. Texts go through Hubtel, which is Ghana only for now.
 const LOC_CUR={GHS:['GH\u20B5',2,'Ghana cedi'],NGN:['\u20A6',2,'Nigerian naira'],XOF:['CFA ',0,'West African CFA franc'],XAF:['FCFA ',0,'Central African CFA franc'],LRD:['L$',2,'Liberian dollar'],USD:['$',2,'US dollar']};
 const LOC_CC={GH:['Ghana','GHS'],NG:['Nigeria','NGN'],TG:['Togo','XOF'],CI:['C\u00F4te d\u2019Ivoire','XOF'],CM:['Cameroon','XAF'],LR:['Liberia','USD']};
-function applyLoc(o){CCODE=(o&&LOC_CC[o.country])?o.country:'GH';CUR=(o&&LOC_CUR[o.currency])?o.currency:LOC_CC[CCODE][1];CURS=LOC_CUR[CUR][0];DEC=LOC_CUR[CUR][1];}
-const GH=n=>CURS+(n||0).toFixed(DEC);
-const GHP=n=>CUR+' '+(n||0).toFixed(DEC); // PDF/SMS-safe — jsPDF core fonts & GSM-7 SMS don't support the ₵ glyph
+function applyLoc(o){CCODE=(o&&LOC_CC[o.country])?o.country:'GH';CUR=(o&&LOC_CUR[o.currency])?o.currency:LOC_CC[CCODE][1];CURS=LOC_CUR[CUR][0];DEC=LOC_CUR[CUR][1];document.querySelectorAll('[data-cur]').forEach(x=>{x.textContent=CURS;});if(window.NTI18N)NTI18N.setCountry(CCODE);} // French for TG, CI, CM (nt-i18n.js)
+// CFA is written the French way, 75 000 CFA: no decimals, symbol after (Phase 5).
+const isCFA=()=>CUR==='XOF'||CUR==='XAF';
+const cfa=(n,sp)=>Math.round(Number(n)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,sp)+' '+CURS.trim();
+const GH=n=>isCFA()?cfa(n,'\u202f'):CURS+(n||0).toFixed(DEC);
+const GHP=n=>isCFA()?cfa(n,' '):CUR+' '+(n||0).toFixed(DEC); // PDF/SMS-safe — jsPDF core fonts & GSM-7 SMS don't support the ₵ glyph
 
 // ── AUTO ID NUMBER GENERATOR ────────────────────────────────────
 // Format: {SCHOOL INITIALS}_{S|T|P}_{0001}, e.g. Demo International
@@ -3927,6 +3934,10 @@ function printSenderLetter(){
 }
 
 // ── SETTINGS VIEW ─────────────────────────────────────────────
+// Language on this device (nt-i18n.js fills the data-nt-lang switch).
+function langCardHtml(){
+  return '<div class="card st-card"><h2>Language</h2><p class="hint">The app is shown in this language on this device. Businesses in Togo, Côte d’Ivoire and Cameroon read it in French by default.</p><div data-nt-lang style="font-size:15px;margin-top:8px"></div></div>';
+}
 function locCardHtml(){
   if(!prof||prof.role!=='admin')return '';
   const opt=(obj,sel,lab)=>Object.keys(obj).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+E(lab(k))+'</option>').join('');
@@ -3953,7 +3964,7 @@ async function loadSettingsView(){
   const sw=(key,title,desc)=>`<label class="st-row"><span><b>${title}</b><small>${desc}</small></span>
     <input type="checkbox" class="st-sw" id="st-${key}" ${s[key]?'checked':''}></label>`;
   const pct=used!==null&&allowance?Math.min(100,Math.round(used/allowance*100)):0;
-  el.innerHTML=`${logoCardHtml()}${locCardHtml()}${CCODE!=='GH'?'<div class="card st-card"><h2>Text messages to parents</h2><p class="hint">Texts to parents are available for schools in Ghana for now. We\u2019ll switch them on for '+E(LOC_CC[CCODE][0])+' as soon as they\u2019re ready.</p></div>':''}
+  el.innerHTML=`${langCardHtml()}${logoCardHtml()}${locCardHtml()}${CCODE!=='GH'?'<div class="card st-card"><h2>Text messages to parents</h2><p class="hint">Texts to parents are available for schools in Ghana for now. We\u2019ll switch them on for '+E(LOC_CC[CCODE][0])+' as soon as they\u2019re ready.</p></div>':''}
   <div class="card st-card" style="${CCODE!=='GH'?'display:none':''}">
     <h2>Text messages to parents</h2>
     <p class="hint">Choose which automatic texts your school sends. Every text counts towards your monthly SMS allowance, so turning off the ones you don’t need keeps costs down.</p>
@@ -3971,7 +3982,7 @@ async function loadSettingsView(){
     <p class="hint" style="margin-top:10px;">Each student’s own “Notify on Entry / Exit” ticks still apply on top of these settings. Bulk SMS and fee reminders are sent only when you send them.</p>
     <button class="btn ba" onclick="saveSmsSettings()">Save message settings</button>
   </div>
-  <div class="card st-card">
+  <div class="card st-card" style="${CCODE!=='GH'?'display:none':''}">
     <h2>Sender name</h2>
     <p class="hint">The name parents see as the sender of your texts. Today your texts come from <b>${E(approved||'NYANSATEK')}</b>.</p>
     ${approved?`<p class="st-ok">Your school’s own sender name <b>${E(approved)}</b> is approved and in use.</p>`:''}
@@ -4115,7 +4126,7 @@ async function loadOverview(){
     ${tile('In school today',ovNum(present),'ar','',present!==null&&studentsN?Math.round(present/studentsN*100)+'% of students':'')}
     ${tile('Not in yet',ovNum(notIn),'ar','',outIds.size?ovNum(outIds.size)+' signed out':'')}
     ${tile('Denied at gate today',ovNum(logsToday?deniedToday:null),'ar',deniedToday?'warn':'')}
-    ${tile('Fees collected',feesCollected===null?'—':CURS+feesCollected.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),'fp','',feeTermLabel?E(feeTermLabel):'No active fee term')}
+    ${tile('Fees collected',feesCollected===null?'—':(isCFA()?GH(feesCollected):CURS+feesCollected.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})),'fp','',feeTermLabel?E(feeTermLabel):'No active fee term')}
     ${tile('Teachers',ovNum(teachers),'ts')}
   </div>
   <div class="ov-grid">
@@ -6100,7 +6111,7 @@ function printIF(html){
   f.style.border='0';
   document.body.appendChild(f);
   const doc=f.contentWindow.document;
-  doc.open();doc.write(html);doc.close();
+  doc.open();doc.write(window.NTI18N?NTI18N.html(html):html);doc.close(); // French when the school reads French
   f.onload=()=>{
     setTimeout(()=>{
       try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}

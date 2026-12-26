@@ -1,7 +1,9 @@
-const CACHE_NAME = 'nyansatek-school-v12';
+const CACHE_NAME = 'nyansatek-school-v13';
 const APP_SHELL = [
   './',              // the actual page (index.html), whatever it's served as
   './manifest.json',
+  './nt-i18n.js',
+  './nt-i18n-fr.js',
   './apple-touch-icon.png',
   './favicon-32x32.png',
   './favicon.svg',
